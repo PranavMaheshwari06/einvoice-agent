@@ -124,10 +124,17 @@ def run(
     cases: list[dict], model_for: Callable[[dict], BaseChatModel], chunks: dict[str, Chunk]
 ) -> list[tuple[dict, list[AnyMessage]]]:
     """The score and the messages of every case."""
+    # One event loop for all cases: a live client keeps its async connections on the first loop.
+    return asyncio.run(_run_cases(cases, model_for, chunks))
+
+
+async def _run_cases(
+    cases: list[dict], model_for: Callable[[dict], BaseChatModel], chunks: dict[str, Chunk]
+) -> list[tuple[dict, list[AnyMessage]]]:
     results = []
     for case in cases:
-        proposal, messages = asyncio.run(
-            propose(model_for(case), case_tools(case, chunks), case["invoice_id"], case["reasons"])
+        proposal, messages = await propose(
+            model_for(case), case_tools(case, chunks), case["invoice_id"], case["reasons"]
         )
         results.append((score(case, proposal), messages))
         logger.info("case %s: %s", case["id"], "passed" if results[-1][0]["passed"] else "failed")

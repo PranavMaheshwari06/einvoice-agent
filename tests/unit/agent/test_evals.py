@@ -1,3 +1,4 @@
+import asyncio
 import json
 from pathlib import Path
 
@@ -142,3 +143,21 @@ def test_case_search_returns_at_most_max_chunks():
         if tool.name == "search_rules"
     )
     assert len(search.invoke({"query": "x", "k": 50})["chunks"]) == rag.MAX_CHUNKS
+
+
+def test_all_cases_share_one_event_loop():
+    # A live client caches its async connection pool on the first loop; a new loop per case
+    # failed with "Event loop is closed" from the second case on.
+    loops = []
+
+    class LoopRecordingModel(ReplayChatModel):
+        async def _agenerate(self, messages, stop=None, run_manager=None, **kwargs):
+            loops.append(asyncio.get_running_loop())
+            return self._generate(messages, stop, **kwargs)
+
+    def model_for(case):
+        return LoopRecordingModel.from_file(evals.replay_file(REPLAY_DIR, case))
+
+    evals.run(CASES[:2], model_for, stand_in_chunks())
+    assert len(loops) > 2
+    assert len(set(map(id, loops))) == 1
