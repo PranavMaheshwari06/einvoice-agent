@@ -142,3 +142,13 @@ def test_anthropic_takes_the_key_from_settings():
     model = chat_model(settings)
     assert model.model == "claude-x"
     assert model.anthropic_api_key.get_secret_value() == "k"
+
+
+def test_requests_per_minute_paces_the_live_model():
+    settings = Settings(
+        llm_provider="openai", llm_model="m", openai_api_key="k", llm_requests_per_minute=12
+    )
+    limiter = chat_model(settings).rate_limiter
+    assert limiter.requests_per_second == 0.2
+    assert limiter.max_bucket_size == 1
+    assert gemini_model().rate_limiter is None

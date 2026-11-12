@@ -8,12 +8,14 @@ from typing import Any
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
+from langchain_core.rate_limiters import InMemoryRateLimiter
 from langchain_openai import ChatOpenAI
 
 from einvoice.config import Settings
 
 # The client waits forever by default; in A5 live a Gemini free-tier call hung for over 5 minutes.
 REQUEST_TIMEOUT_SECONDS = 120
+
 
 class ReplayChatModel(BaseChatModel):
     """Answers with recorded messages in order, so tests and CI never call a provider."""
@@ -78,10 +80,19 @@ def chat_model(settings: Settings, replay_file: Path | None = None) -> BaseChatM
         if replay_file is None:
             raise ValueError("LLM_PROVIDER=replay needs a recorded replay file")
         return ReplayChatModel.from_file(replay_file)
+    limiter = None
+    if settings.llm_requests_per_minute:
+        # A bucket of one spreads the calls evenly instead of sending a burst after a pause.
+        limiter = InMemoryRateLimiter(
+            requests_per_second=settings.llm_requests_per_minute / 60, max_bucket_size=1
+        )
     if provider == "ollama":
         # Ollama serves the OpenAI API under /v1 and ignores the key, which the client requires.
         return ChatOpenAI(
-            model=settings.llm_model, base_url=f"{settings.ollama_base_url}/v1", api_key="ollama"
+            model=settings.llm_model,
+            base_url=f"{settings.ollama_base_url}/v1",
+            api_key="ollama",
+            rate_limiter=limiter,
         )
     if provider == "openai":
         return SignedToolCallsChatOpenAI(
@@ -89,11 +100,14 @@ def chat_model(settings: Settings, replay_file: Path | None = None) -> BaseChatM
             api_key=settings.openai_api_key,
             base_url=settings.openai_base_url,
             timeout=REQUEST_TIMEOUT_SECONDS,
+            rate_limiter=limiter,
         )
     if provider == "anthropic":
         from langchain_anthropic import ChatAnthropic
 
-        return ChatAnthropic(model=settings.llm_model, api_key=settings.anthropic_api_key)
+        return ChatAnthropic(
+            model=settings.llm_model, api_key=settings.anthropic_api_key, rate_limiter=limiter
+        )
     raise ValueError(f"unknown LLM_PROVIDER {provider!r}: use replay, ollama, openai or anthropic")
 
 
