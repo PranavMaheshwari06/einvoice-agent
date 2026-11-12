@@ -15,9 +15,9 @@ from einvoice.parsing.xmltools import parse_xml
 QUERY_PREFIX = "query: "
 PASSAGE_PREFIX = "passage: "
 SVRL_NS = {"svrl": "http://purl.oclc.org/dsdl/svrl"}
-# Provisional: e5 cosine scores of unrelated texts sit high, so the cut-off must be set from
-# live queries (STATE.md UNVERIFIED, A5 live).
-MIN_SIMILARITY = 0.80
+# e5 scores even unrelated text high: in the A5 live probe 8 invoice questions scored 0.836 to
+# 0.937 and 6 unrelated ones 0.749 to 0.804 (STATE.md decision log, 2026-11-12).
+MIN_SIMILARITY = 0.82
 # Every returned chunk becomes citable, so the model must not fetch the whole corpus at once.
 MAX_CHUNKS = 8
 

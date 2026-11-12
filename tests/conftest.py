@@ -1,4 +1,5 @@
 import os
+import uuid
 
 # MLflow sends usage telemetry over the network by default; unit tests stay offline.
 os.environ["MLFLOW_DISABLE_TELEMETRY"] = "true"
@@ -10,6 +11,8 @@ import numpy as np
 import pytest
 from sklearn.feature_extraction.text import HashingVectorizer
 
+from einvoice.config import get_settings
+from einvoice.db import db
 from einvoice.ml.coding import tfidf_model
 from einvoice.ml.train import split_lines
 from einvoice.models import (
@@ -145,3 +148,16 @@ def gl_model(gold_dir):
     """A TF-IDF model trained on the train split of the small gold set."""
     train = split_lines(read_gold(gold_dir))["train"]
     return tfidf_model().fit(train.texts, train.accounts)
+
+
+@pytest.fixture
+def live_connection():
+    """A connection whose tables live in a throwaway schema, so the dev data stays untouched."""
+    schema = f"test_{uuid.uuid4().hex}"
+    with db.connect(get_settings().database_url) as connection:
+        connection.execute(f"CREATE SCHEMA {schema}")
+        connection.execute(f"SET search_path TO {schema}, public")
+        connection.commit()
+        yield connection
+        connection.rollback()
+        connection.execute(f"DROP SCHEMA {schema} CASCADE")
