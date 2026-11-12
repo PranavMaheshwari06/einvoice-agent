@@ -8,9 +8,12 @@ from typing import Any
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage
 from langchain_core.outputs import ChatGeneration, ChatResult
+from langchain_openai import ChatOpenAI
 
 from einvoice.config import Settings
 
+# The client waits forever by default; in A5 live a Gemini free-tier call hung for over 5 minutes.
+REQUEST_TIMEOUT_SECONDS = 120
 
 class ReplayChatModel(BaseChatModel):
     """Answers with recorded messages in order, so tests and CI never call a provider."""
@@ -38,6 +41,37 @@ class ReplayChatModel(BaseChatModel):
         return ChatResult(generations=[ChatGeneration(message=message)])
 
 
+class SignedToolCallsChatOpenAI(ChatOpenAI):
+    """ChatOpenAI that hands Gemini's thought signatures back with the tool calls they came with.
+
+    Gemini 3 rejects a tool result unless its call carries the `extra_content` it was sent with
+    (ai.google.dev/gemini-api/docs/thought-signatures), and langchain-openai drops that field.
+    """
+
+    def _create_chat_result(self, response, generation_info=None) -> ChatResult:
+        result = super()._create_chat_result(response, generation_info)
+        raw = response if isinstance(response, dict) else response.model_dump()
+        for choice, generation in zip(raw["choices"], result.generations, strict=True):
+            extra = {
+                call["id"]: call["extra_content"]
+                for call in choice["message"].get("tool_calls") or []
+                if call.get("extra_content")
+            }
+            if extra:
+                generation.message.additional_kwargs["extra_content"] = extra
+        return result
+
+    def _get_request_payload(self, input_, *, stop=None, **kwargs) -> dict:
+        payload = super()._get_request_payload(input_, stop=stop, **kwargs)
+        messages = self._convert_input(input_).to_messages()
+        for message, sent in zip(messages, payload["messages"], strict=True):
+            extra = message.additional_kwargs.get("extra_content", {})
+            for call in sent.get("tool_calls", []):
+                if call["id"] in extra:
+                    call["extra_content"] = extra[call["id"]]
+        return payload
+
+
 def chat_model(settings: Settings, replay_file: Path | None = None) -> BaseChatModel:
     provider = settings.llm_provider
     if provider == "replay":
@@ -45,19 +79,16 @@ def chat_model(settings: Settings, replay_file: Path | None = None) -> BaseChatM
             raise ValueError("LLM_PROVIDER=replay needs a recorded replay file")
         return ReplayChatModel.from_file(replay_file)
     if provider == "ollama":
-        from langchain_openai import ChatOpenAI
-
         # Ollama serves the OpenAI API under /v1 and ignores the key, which the client requires.
         return ChatOpenAI(
             model=settings.llm_model, base_url=f"{settings.ollama_base_url}/v1", api_key="ollama"
         )
     if provider == "openai":
-        from langchain_openai import ChatOpenAI
-
-        return ChatOpenAI(
+        return SignedToolCallsChatOpenAI(
             model=settings.llm_model,
             api_key=settings.openai_api_key,
             base_url=settings.openai_base_url,
+            timeout=REQUEST_TIMEOUT_SECONDS,
         )
     if provider == "anthropic":
         from langchain_anthropic import ChatAnthropic
