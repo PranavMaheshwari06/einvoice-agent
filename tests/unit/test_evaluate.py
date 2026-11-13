@@ -243,3 +243,15 @@ def test_a_reply_that_is_not_json_is_passed_on_but_not_recorded(tmp_path):
         "pdf": "invoices/inv_00007.pdf",
         "content": {},
     }
+
+
+def test_a_reply_recorded_earlier_is_kept_without_asking_the_model(tmp_path):
+    # Lets a run that the provider's daily quota cut off resume where it stopped.
+    record = {"id": "inv_00007", "file": "invoices/inv_00007.pdf"}
+    recording(lambda _prompt: '{"number": "R-1"}', tmp_path, record)("first run")
+
+    def quota_exhausted(_prompt):
+        raise AssertionError("the model must not be asked again")
+
+    complete = recording(quota_exhausted, tmp_path, record)
+    assert json.loads(complete("second run")) == {"number": "R-1"}
