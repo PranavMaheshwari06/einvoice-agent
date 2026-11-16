@@ -4,21 +4,23 @@ Read this first in every session. Update it before every commit.
 
 Current phase: **A5 live, recordings done, waiting for the owner's review (STOP)** on
 `pranav/a5-live` (agent and extraction both recorded from gemini-3.5-flash-lite). A0 to A5 are
-built; R0a, R0b and A4 are live. The SPEC hardening branch (item 2b below) is still to do. S4 (A6a UI design) is built on
+built; R0a, R0b and A4 are live. The SPEC hardening is written on `pranav/spec-hardening` (docs only, item 2b below). S4 (A6a UI design) is built on
 `pranav/a6a-ui-design`, is not merged, and awaits the owner's review (STOP).
 Design: `docs/SPEC.md`. History: `docs/PHASE_LOG.md`.
 
 ## Next session
 Laptop (dev container), in this order. Each branch starts from the updated `main` after the
-previous pull request is merged.
+previous pull request is merged; `pranav/spec-hardening` is the exception and sits on `pranav/a5-live`.
 
 1. R0b live: merged (PR #4).
 2. A4 live on `pranav/a4-live`: done (see "A4 live findings"). The owner merges the PR "A4 live".
-2b. SPEC hardening on `pranav/spec-hardening`, docs only, from `main` after A4 live is merged. The owner chose real-use hardening on 2026-11-12 (login with roles, audit trail, CSRF and CSP, uploads in Postgres, least-privilege DB roles, secrets, encryption and backups on Azure, a retention period from §147 AO checked against the primary source, LLM data flow, prompt-injection test). Add SPEC 3.14 "Security", put each item into its phase (A6b, A8, A9), add a decision-log line on the larger scope, and open the PR. No code.
+2b. SPEC hardening on `pranav/spec-hardening`: done 2026-11-16 (docs only; SPEC 3.14 "Security", the UI quality gate in 3.12, and the A6b-1 / A6b-2 rows in section 8). The branch sits on top of `pranav/a5-live`, because both edit SPEC and STATE. The owner reads 3.14 and merges both in that order.
 3. A5 live on `pranav/a5-live` (started 2026-11-12, see "A5 live findings"). Done: index, `MIN_SIMILARITY`, provider probe, agent recording, extraction recording (254 of 254, finished 2026-11-16), replay `einvoice eval` equal to the recorded run. Left: the owner's review (STOP): how recorded and hand-written agent replies coexist, whether to accept the 7 agent failures, whether to commit the extraction replies so CI counts PDFs and scans, the extraction accuracy. The recording settings are `LLM_MODEL=gemini-3.5-flash-lite` and `LLM_REQUESTS_PER_MINUTE=14`; the key stays in `.env` (`LLM_PROVIDER=openai`, `OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/`); free tier only for synthetic data.
 
 Waiting for the owner (no session to start): S4 (A6a UI design) is built on `pranav/a6a-ui-design` (2 commits on top of `pranav/a5-agent`; not merged into `main`). The owner reviews `docs/ui/brief.md` and `docs/ui/prototype/index.html` and answers the open points in the brief (STOP). A6b starts only after that; its brief is in the STATE.md of `pranav/a6a-ui-design`.
-Do not touch: A6b code (API, persistence, UI); the files under `docs/ui/` (they live on `pranav/a6a-ui-design`).
+Next after the A5 review and the A6a review: A6b-1 (API and security base, SPEC 3.14 items 1 to 8 and 10, and the `S` rules of item 11) on `pranav/a6b1-api-security`, then A6b-2 (UI, needs the A6a answers) on `pranav/a6b2-ui`. Open the A6b-1 session with the 3 API additions the owner approves at the A6a review.
+SPEC 3.14 overrides two points of the A6a brief (login and users are part of the UI; no inline script); the owner confirms that at the A6a review.
+Do not touch: the files under `docs/ui/` until A6b-2 (they live on `pranav/a6a-ui-design`).
 
 ## Sessions
 One session per row, on the laptop in the dev container. The branch of a session starts from
@@ -32,7 +34,7 @@ the tip of the previous one unless that one is already merged into `main`.
 | S4 (built, awaiting owner review, not merged) | A6a UI design | `pranav/a6a-ui-design` |
 | L1 (done) | R0a, live passes R0b and A4 | `pranav/r0-dev-environment`, `pranav/r0b-live`, `pranav/a4-live` |
 | L1 (open) | A5 live | `pranav/a5-live` |
-| next | A6b, A7, A8, A9, one session each | `pranav/<phase>-<topic>` |
+| next | A6b-1, A6b-2, A7, A8, A9, one session each | `pranav/<phase>-<topic>` |
 
 If credits or time run out, resume from the "Next session" block.
 
@@ -50,7 +52,8 @@ real service.
 - [x] A4 Models + eval: [x] build (S2), [x] live (L1; raw scores, no calibration, owner decision)
 - [ ] A5 Agent: [x] build (S3), [ ] live (L1: probe, agent and extraction recordings done; owner review open, STOP)
 - [ ] A6a UI design: [x] prototype built (S4, on `pranav/a6a-ui-design`, not merged), [ ] owner approval (STOP)
-- [ ] A6b API + UI (STOP)
+- [ ] A6b-1 API and security base (STOP: the owner reads the LLM data-flow table)
+- [ ] A6b-2 UI (STOP: the owner tries 5 cases)
 - [ ] A7 Monitoring
 - [ ] A8 Infra
 - [ ] A9 Ship: CI, Azure, release gate, README (STOPs)
@@ -144,6 +147,13 @@ One line each: date, decision, reason.
 - 2026-11-12: `live_connection` moved from `test_db.py` to `tests/conftest.py`, since `test_rag.py` needs the throwaway schema for its pgvector test.
 - 2026-11-12: Recorded agent fixtures are kept in `evals/recorded/gemini-3.5-flash-lite/` and `tests/fixtures/replay/agent_*.json` stay hand-written until the owner decides. Reason: three tests in `test_evals.py` require every replay to reach the expected proposal, which holds for hand-written answers and not for a model that passes 25 of 32; a test is not weakened to fit.
 - 2026-11-16: The recorded agent fixtures and `reports/agent_eval.json` are committed (140 KB) so they are not only on one laptop; no test reads them yet. How they sit next to the hand-written replays is still the owner's decision at the A5 STOP. The extraction replies stay git-ignored until that decision.
+- 2026-11-16: SPEC 3.14 "Security" added from the owner's 2026-11-12 choice of real-use hardening, one row per item with its phase and its test (A6b-1: login and roles, audit trail, CSRF and headers, uploads, database roles, prompt injection, data flow, retention, ruff `S`; A8: secrets wiring, validator network, deploy-time users, Azure TLS, encryption and backups; A9: scans, restore test). Choices and reasons: passwords with `hashlib.scrypt` and server-side sessions with a hashed token in a cookie, so no hashing or session library is added; CSRF token plus Origin check, because htmx sends one header; originals stored as `bytea` in Postgres; no customer-managed keys or key vault, because they add cost and moving parts to a demo. Not built, named in the README Limitations: rate limiting, lockout, password reset, MFA, write-once storage.
+- 2026-11-16: Retention read from the law on gesetze-im-internet.de: 8 years for received invoices (§ 14b Abs. 1 UStG) and for Buchungsbelege (§ 147 Abs. 1 Nr. 4, Abs. 3 AO), from the end of the calendar year, not ending while the assessment period is open. The application never deletes these rows (no DELETE grant); deleting after the period is manual. Reason: a retention column and a purge job would be a feature the demo does not need, and the grant gives the same protection with one migration.
+- 2026-11-16: A6b is split into A6b-1 (API, persistence and the security base) and A6b-2 (the UI). Reason: with the hardening scope one session is too large to review and to defend; the first half has its own STOP (the data-flow table), the second keeps "owner tries 5 cases in the UI". A6b-2 also gets a UI quality gate (SPEC 3.12).
+- 2026-11-16: Ruff `S` rules are enabled in A6b-1. Reason: they are security lints inside the linter the project already runs, so no new tool. A first run found no defect in the code: tests and the seeded generator need per-file ignores, and the single hit in `scripts/fetch_data.py` (S202) is a false positive, checked with a zip containing `../` and absolute names.
+- 2026-11-16: From A6a on a phase has one box and one session, all on the laptop in the dev container; the `build` / `live` split and the separate build machine are dropped. Reason: every service runs in the dev container, so the split only delayed the live checks.
+- 2026-11-16: `pranav/spec-hardening` is based on `pranav/a5-live`, not on `main`, and is a plain branch instead of a worktree. Reason: the A5 branch already changed SPEC and STATE, so a branch from `main` would conflict there, and the recording that needed the isolation has finished.
+- 2026-11-16: A fresh-context review of the SPEC 3.14 draft found 19 points; the ones that changed the design are applied. A correction books the invoice, so only the `approver` may correct, approve or reject. Originals go to their own table `invoice_files` (INSERT and SELECT only) because the app role must not be able to UPDATE a stored original; `audit_log` is append-only the same way. The agent's database tools get a read-only role through a second setting `agent_database_url`, which `agent/graph.py` hands to the MCP subprocess (two real values: the app role and the read-only role). The role migration creates roles only if missing and grants on the current schema, because roles are cluster-wide and the integration tests use throwaway schemas. Password hashing runs with an explicit `maxmem` and at most two parallel hashes (checked: the default limit rejects the usual scrypt cost, and there is no rate limiting). Upload type detection follows `parsing/detect.py`, and a rendered-size cap is added because `ocr.py` renders at 300 dpi. The prompt-injection test asserts the rules' decision, not model text, and its live run is a write-up, not a new report file. `config.py` defaults `database_url` to the Compose password, so A6b-1 removes that default. `bookings`, `corrections` and `audit_log` are kept on the 10-year side (Aufzeichnungen).
 
 ## A5 live findings (L1, 2026-11-12, real e5 index, Gemini free tier)
 - Index: `einvoice db index` stored 55 chunks (§ 14 UStG Absätze, AP policy, BR-DE) in pgvector; the

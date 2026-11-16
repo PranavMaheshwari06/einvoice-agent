@@ -78,7 +78,7 @@ subprocess), every guardrail escalates with its code, every kept citation in the
 cases came from a tool call of the same run, and the e5 retrieval prefixes match the authors'
 code. Not verified: no provider, Postgres, e5 model or UStG XML was reachable from the build machine, so
 the replay results only show that the pipeline works; six lines were left in the UNVERIFIED list.
-`/simplify` and `/code-review` led to the k cap, `models.NotFound` instead of `LookupError` (a
+The simplify pass and the code review led to the k cap, `models.NotFound` instead of `LookupError` (a
 `KeyError` in a tool no longer looks like a lookup miss), the round cap and citation recall over
 citing cases only. Result: ruff clean, 334 passed, 2 skipped (OCR). Next: S4, A6a UI design;
 A5 live on the laptop.
@@ -103,8 +103,8 @@ exclusion for §§ 3c, 6a and 13b UStG is not implemented and sits in the README
 generated ZUGFeRD PDFs fail PDF/A-3 (Mustang 2.26.0 with veraPDF, run in a container without
 network; the control passes); the owner accepted this as a limitation, the README Limitations
 names it, `generate.py` is unchanged and the open line moved to A9. `main` (A5) was merged
-into the branch. `/simplify` made `render.py` take its KoSIT constants from `convert.py` and
-let two tests reuse `read_structured` and `db.connect`. `/code-review` raised nine points; one
+into the branch. The simplify pass made `render.py` take its KoSIT constants from `convert.py` and
+let two tests reuse `read_structured` and `db.connect`. The code review raised nine points; one
 (this entry) was applied, the others were owner decisions or theoretical. Result: ruff clean,
 344 passed, 6 integration passed. Next: A4 live on `pranav/a4-live`, started from `main`.
 
@@ -125,10 +125,10 @@ invoices booked automatically, 0 wrong, 95 % upper bound on risk 0.045; the rule
 must-review invoice to review, so the limit is the GL account of unseen sellers. PDFs and scans
 are not counted until A5 records extraction replies. The isotonic comparison numbers come from
 a throwaway script and are not in `reports/`. Registry: `gl-coder` v2 (raw scores) holds the
-`champion` alias; v1 (isotonic) stays as history. `/simplify` removed `E5Encoder.__deepcopy__`,
+`champion` alias; v1 (isotonic) stays as history. The simplify pass removed `E5Encoder.__deepcopy__`,
 which only let the calibration folds share one encoder, and the stale fold wording in the design
 note; its test keeps the one-encode-per-text assertion without the fold simulation.
-`/code-review` found no correctness defect in the diff. Result: ruff clean, 344 passed, 7
+The code review found no correctness defect in the diff. Result: ruff clean, 344 passed, 7
 integration passed. Next: the docs-only SPEC hardening PR, then A5 live.
 
 ## L1, A5 live, part 1 (2026-11-12)
@@ -165,3 +165,22 @@ problems the document itself shows, one is a known OCR digit and three are empty
 None of them is booked at the operating point. The agent recording and the extraction replies
 are the same model, so both share its limits; the invoices are synthetic, so the accuracy is an
 upper bound. Result: ruff clean, 349 passed. Next: the owner's A5 review (STOP).
+
+## SPEC hardening (2026-11-16)
+
+Docs only. SPEC 3.14 "Security" lists eleven items with the phase that builds each and the test
+that fails when it breaks: login and roles (scrypt from the standard library, server-side
+sessions), audit trail, CSRF and headers, uploads in Postgres, database roles, prompt injection,
+LLM data flow, secrets, Azure encryption and backups, retention, and dependency checks. The
+retention periods were read from § 147 AO and § 14b UStG on gesetze-im-internet.de, not taken
+from memory: 8 years for received invoices and Buchungsbelege, 10 for Bücher, counted from the
+end of the calendar year. Two checks on the current code: the XML parser already resolves no
+external entities and opens no network access (an external-entity test since A1; billion-laughs and
+DTD-subset tests come in A6b-1), and ruff's `S` rules find no defect (one
+false positive on `ZipFile.extractall`, confirmed with a zip that contains `../`). A6b is split
+into A6b-1 (API and security base) and A6b-2 (UI), and SPEC 3.12 gets a UI quality gate. Not
+verified: the Azure settings of item 9 and the provider's data-retention terms of item 7, which
+are read in A8 and A6b-1. A review of the draft by a reader with a fresh context found 19 points against
+the code; the main ones are applied (who may correct, a separate table for the originals, a read-only
+role for the agent, roles in throwaway test schemas, the scrypt memory limit) and listed in the STATE.md
+decision log. Result: docs only, ruff clean. Next: the owner's A5 review, then A6b-1.
