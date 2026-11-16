@@ -131,3 +131,38 @@ which only let the calibration folds share one encoder, and the stale fold wordi
 note; its test keeps the one-encode-per-text assertion without the fold simulation.
 `/code-review` found no correctness defect in the diff. Result: ruff clean, 344 passed, 7
 integration passed. Next: the docs-only SPEC hardening PR, then A5 live.
+
+## L1, A5 live, part 1 (2026-11-12)
+
+Indexed the rule texts with the real e5 model (55 chunks in pgvector) and set `MIN_SIMILARITY`
+to 0.82 from 8 invoice questions and 6 unrelated ones; a new integration test pins the cosine
+ranking in pgvector. The provider probe found that every Gemini 3 model refuses tool results
+unless the call's thought signature comes back, which langchain-openai drops; `llm.py` now keeps
+it, with a unit test on a raw Gemini response. Requests time out after 120 s and
+`LLM_REQUESTS_PER_MINUTE` paces them for the free tier. The probe also found that a live
+agent eval failed from its second case on, because each case ran in a new event loop; fixed with
+a test that failed before. Of the free models only gemini-3.5-flash-lite has a usable quota
+(15 per minute, 500 per day); gemini-3.5-flash allows 20 per day. Recorded agent run: 25 of 32
+cases passed against 7 for "escalate everything"; 3 answers were not valid JSON and escalated, 3
+approved invoices the cases expect to escalate, 1 asked the vendor instead of escalating. The
+recordings are kept in `evals/recorded/` until the owner decides how they relate to the
+hand-written replay tests. The extraction recording stopped twice: once on a DNS failure inside
+Docker while the host was out of memory, once at the daily quota after 197 of 254 invoices;
+`recording` now reuses saved replies so the rerun resumes. Result: ruff clean, unit tests pass,
+integration tests for rag and db pass. Next: finish `einvoice eval --record`, then the owner's
+review (STOP).
+
+## L1, A5 live, part 2 (2026-11-16)
+
+Finished `einvoice eval --record` from the 197 saved replies: 254 of 254 validation and test PDFs
+and scans now have a reply from gemini-3.5-flash-lite. `einvoice eval` in replay mode gives the
+same `reports/metrics.json` as the recording run. With PDFs and scans counted the test split has
+484 invoices; at the validation operating point (extraction 0.99, GL 0.90) 75 are booked, 0
+wrong, rule-of-three bound 0.04. Coverage on test fell from 0.198 to 0.155 because extracted
+documents also have to pass the quote check and the extraction confidence. A field-by-field
+comparison of the replies with the gold file (throwaway script) found number, dates and PO
+number right on all 254, and 11 misses in vendor id, VAT or gross, of which 7 are seeded
+problems the document itself shows, one is a known OCR digit and three are empty VAT totals.
+None of them is booked at the operating point. The agent recording and the extraction replies
+are the same model, so both share its limits; the invoices are synthetic, so the accuracy is an
+upper bound. Result: ruff clean, 349 passed. Next: the owner's A5 review (STOP).
