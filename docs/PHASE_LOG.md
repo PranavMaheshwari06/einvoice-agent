@@ -3,7 +3,7 @@
 One entry per finished step, newest last. Each entry says what happened in technical terms,
 what was verified, and what is still open. Written by the session that did the work.
 
-## A0 to A3 (2026-10-31, before the move to Claude Code)
+## A0 to A3 (2026-10-31, first build)
 
 Scaffold, core models/parsers/KoSIT client/rules, the synthetic data generator with the AP
 policy and SKR03 subset, and the extraction path (text, OCR, LLM extraction with a quote
@@ -12,15 +12,14 @@ things are listed as UNVERIFIED in `STATE.md`. The choices are in its decision l
 
 ## S1, instruction files (2026-11-02)
 
-Replaced the Copilot setup by Claude Code files: `CLAUDE.md` (conventions, working
-principles, session protocol), `.claude/commands/{build,check,verify}.md` and
-`.claude/settings.json`. SPEC section 8 now splits every phase into `build` and `live`, adds
+Replaced the old editor prompt files by one conventions file (working principles, session
+protocol) and three session commands. SPEC section 8 now splits every phase into `build` and `live`, adds
 R0a/R0b and A6a, and has the release gate; section 3.13 adds `pipeline.py`. `STATE.md` has
 the session table, branch names and the "Next session" block. `Settings` got the OpenAI and
 Anthropic key fields and the SQLite MLflow default (tested in `test_config.py`). Checked
-before the change: ruff clean, 162 passed, 2 skipped (OCR). Open: the R0b cloud fixes.
+before the change: ruff clean, 162 passed, 2 skipped (OCR). Open: the R0b fixes.
 
-## S1, R0b cloud fixes (2026-11-02)
+## S1, R0b fixes (2026-11-02)
 
 Added tests for `rules/legal.py` and for the `db migrate` and `db load` CLI handlers (the
 database connection is replaced by a fake; the handlers' printed summaries and arguments are
@@ -28,7 +27,7 @@ checked). Audit finding 7 turned out not to be a defect: the engine emits the co
 `LOW_EXTRACTION_CONFIDENCE` once and de-duplicates codes, so the reason list is complete. The
 count-only replay test stays because the parametrized test already validates each fixture.
 Result: ruff clean, 168 passed, 2 skipped (OCR). Live part of R0b (KoSIT, Postgres, tesseract)
-needs the laptop and is listed under UNVERIFIED. Next: S2, A4 build, Opus.
+needs the laptop and is listed under UNVERIFIED. Next: S2, A4 build.
 
 ## S2, A4 build (2026-11-02)
 
@@ -39,13 +38,13 @@ calibration on seller-grouped folds, ECE, coverage at 98 % precision, `suggest_a
 (threshold sweep, operating point on validation, test report, rule of three, plot),
 `convert.to_xrechnung` and the `train`, `eval` and `convert` commands. The rules engine got
 `decide`, so the sweep reuses stored check results instead of copying the GL gate, and
-extraction reasons now travel in `RuleContext`. A cloud run on seed 1 (2000 invoices, hashing
-stub instead of e5, KoSIT skipped) worked end to end: the rules sent every must-review
+extraction reasons now travel in `RuleContext`. A run on seed 1 (2000 invoices, hashing
+stub instead of e5, KoSIT skipped, no services) worked end to end: the rules sent every must-review
 invoice to review and every remaining wrong booking was a GL account. Two weak results are
 recorded in STATE.md: isotonic calibration did not beat the raw model on validation ECE and
 cut coverage at 98 % precision, and the test coverage at zero wrong bookings is low. Reports
 from that run stayed out of the repo because they come from a stub. Result: ruff clean, 211
-passed, 2 skipped (OCR). Next: S3, A5 build, Opus.
+passed, 2 skipped (OCR). Next: S3, A5 build.
 
 ## L1, R0a (2026-11-02)
 
@@ -77,12 +76,12 @@ the four read-only tools; reads in `db.py`), `agent/graph.py` (LangGraph agent a
 the MCP server lists exactly the four read-only tools in process and over stdio (a real
 subprocess), every guardrail escalates with its code, every kept citation in the 32 replayed
 cases came from a tool call of the same run, and the e5 retrieval prefixes match the authors'
-code. Not verified: no provider, Postgres, e5 model or UStG XML was reachable from the cloud, so
-the replay results only show that the pipeline works; six `[cloud-built]` lines are in STATE.md.
+code. Not verified: no provider, Postgres, e5 model or UStG XML was reachable from the build machine, so
+the replay results only show that the pipeline works; six lines were left in the UNVERIFIED list.
 `/simplify` and `/code-review` led to the k cap, `models.NotFound` instead of `LookupError` (a
 `KeyError` in a tool no longer looks like a lookup miss), the round cap and citation recall over
-citing cases only. Result: ruff clean, 334 passed, 2 skipped (OCR). Next: S4, A6a UI design,
-Opus; A5 live on the laptop.
+citing cases only. Result: ruff clean, 334 passed, 2 skipped (OCR). Next: S4, A6a UI design;
+A5 live on the laptop.
 
 ## L1, R0b live (2026-11-03)
 

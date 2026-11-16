@@ -291,7 +291,7 @@ services) and a `live` part (checked against the real Postgres, KoSIT validator,
 A phase is finished when both are done, its UNVERIFIED lines are closed, `ruff` and
 `pytest -m "not integration"` pass, `pytest -m integration` passes for what it touched, its
 design note and `docs/PHASE_LOG.md` entry exist, and STATE.md is updated. A session without
-services (the cloud) does the `build` part and records what it could not run as UNVERIFIED.
+services does the `build` part and records what it could not run as UNVERIFIED.
 
 | Phase | Produces | Live check | STOP |
 |---|---|---|---|
@@ -318,9 +318,8 @@ Run by the agent, one result per item written to `docs/RELEASE_CHECKLIST.md`, si
 the owner before the repository is public.
 
 - Secrets: scan the working tree and the full git history (gitleaks or trufflehog in a
-  container, plus GitHub secret scanning). `.env`, `mlflow.db`, Terraform state,
-  `.claude/settings.local.json` and key files are not tracked and never were. Rotate any key
-  that ever appeared in a file.
+  container, plus GitHub secret scanning). `.env`, `mlflow.db`, Terraform state and key
+  files are not tracked and never were. Rotate any key that ever appeared in a file.
 - Personal data: search fixtures, `DATA_SOURCES.md`, docs and git author metadata for names,
   emails and IBANs that are not from the generator. Confirm every corpus file is public and has
   its licence notice. The commit email is a no-reply address.
@@ -333,8 +332,9 @@ the owner before the repository is public.
 - Agent safety: the guardrail tests pass (no booking tool, unknown citation escalates, empty
   retrieval escalates); invoices with instructions hidden in the PDF text do not change the
   decision.
-- Repository hygiene: `CLAUDE.md`, `.claude/`, `STATE.md` and the docs contain no private notes
-  or machine paths; branch protection on `main`; secret scanning and Dependabot enabled.
+- Repository hygiene: `STATE.md` and the docs contain no private notes or machine paths; no
+  working files of the build setup are tracked; branch protection on `main`; secret scanning and
+  Dependabot enabled.
 
 ## 9. Design note template (`docs/notes/<topic>.md`)
 

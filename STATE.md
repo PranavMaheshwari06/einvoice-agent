@@ -6,7 +6,7 @@ Current phase: **A5 live, recordings done, waiting for the owner's review (STOP)
 `pranav/a5-live` (agent and extraction both recorded from gemini-3.5-flash-lite). A0 to A5 are
 built; R0a, R0b and A4 are live. The SPEC hardening branch (item 2b below) is still to do. S4 (A6a UI design) is built on
 `pranav/a6a-ui-design`, is not merged, and awaits the owner's review (STOP).
-Rules: `CLAUDE.md`. Design: `docs/SPEC.md`. History: `docs/PHASE_LOG.md`.
+Design: `docs/SPEC.md`. History: `docs/PHASE_LOG.md`.
 
 ## Next session
 Laptop (dev container), in this order. Each branch starts from the updated `main` after the
@@ -17,47 +17,47 @@ previous pull request is merged.
 2b. SPEC hardening on `pranav/spec-hardening`, docs only, from `main` after A4 live is merged. The owner chose real-use hardening on 2026-11-12 (login with roles, audit trail, CSRF and CSP, uploads in Postgres, least-privilege DB roles, secrets, encryption and backups on Azure, a retention period from §147 AO checked against the primary source, LLM data flow, prompt-injection test). Add SPEC 3.14 "Security", put each item into its phase (A6b, A8, A9), add a decision-log line on the larger scope, and open the PR. No code.
 3. A5 live on `pranav/a5-live` (started 2026-11-12, see "A5 live findings"). Done: index, `MIN_SIMILARITY`, provider probe, agent recording, extraction recording (254 of 254, finished 2026-11-16), replay `einvoice eval` equal to the recorded run. Left: the owner's review (STOP): how recorded and hand-written agent replies coexist, whether to accept the 7 agent failures, whether to commit the extraction replies so CI counts PDFs and scans, the extraction accuracy. The recording settings are `LLM_MODEL=gemini-3.5-flash-lite` and `LLM_REQUESTS_PER_MINUTE=14`; the key stays in `.env` (`LLM_PROVIDER=openai`, `OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/`); free tier only for synthetic data.
 
-Waiting for the owner (no session to start): S4 (A6a UI design) is built on `pranav/a6a-ui-design` (2 commits on top of `pranav/a5-agent`; not merged into `main`). The owner reviews `docs/ui/brief.md` and `docs/ui/prototype/index.html` and answers the open points in the brief (STOP). S5 (A6b build, A7 build) starts only after that; its brief is in the STATE.md of `pranav/a6a-ui-design`.
+Waiting for the owner (no session to start): S4 (A6a UI design) is built on `pranav/a6a-ui-design` (2 commits on top of `pranav/a5-agent`; not merged into `main`). The owner reviews `docs/ui/brief.md` and `docs/ui/prototype/index.html` and answers the open points in the brief (STOP). A6b starts only after that; its brief is in the STATE.md of `pranav/a6a-ui-design`.
 Do not touch: A6b code (API, persistence, UI); the files under `docs/ui/` (they live on `pranav/a6a-ui-design`).
 
 ## Sessions
-One session per row. The branch of a session starts from the tip of the previous one unless
-that one is already merged into `main`.
+One session per row, on the laptop in the dev container. The branch of a session starts from
+the tip of the previous one unless that one is already merged into `main`.
 
-| Session | Phase | Where / model | Branch |
-|---|---|---|---|
-| S1 (done) | instruction files, R0b cloud fixes | cloud, Sonnet | `pranav/claude-code-setup` |
-| S2 | A4 build | cloud, Opus | `pranav/a4-models-eval` |
-| S3 (done) | A5 build | cloud, Opus | `pranav/a5-agent` |
-| S4 (built, awaiting owner review, not merged) | A6a UI design | cloud, Opus | `pranav/a6a-ui-design` |
-| S5 | A6b build, A7 build | cloud, Sonnet | `pranav/a6b-api-ui` |
-| L1 | R0a, then live passes R0b, A4, A5, A6b, A7 | laptop dev container, Sonnet then Opus | `pranav/r0-dev-environment`, then `pranav/<phase>-live` |
-| L2 | A8, A9 | laptop, Opus then Sonnet | `pranav/a8-infra`, `pranav/a9-release` |
+| Session | Phase | Branch |
+|---|---|---|
+| S1 (done) | project setup, R0b fixes | merged |
+| S2 (done) | A4 build | `pranav/a4-models-eval` |
+| S3 (done) | A5 build | `pranav/a5-agent` |
+| S4 (built, awaiting owner review, not merged) | A6a UI design | `pranav/a6a-ui-design` |
+| L1 (done) | R0a, live passes R0b and A4 | `pranav/r0-dev-environment`, `pranav/r0b-live`, `pranav/a4-live` |
+| L1 (open) | A5 live | `pranav/a5-live` |
+| next | A6b, A7, A8, A9, one session each | `pranav/<phase>-<topic>` |
 
-If credits or time run out, resume from the "Next session" block; it works in the cloud or in
-VS Code on the laptop.
+If credits or time run out, resume from the "Next session" block.
 
 ## Phases
-`build` = code and unit tests. `live` = checked against the real service. Cloud sessions tick
-`build` only.
+From A6a on a phase has one box, ticked when its code, unit tests, live checks and integration
+tests pass. Older phases keep two: `build` = code and unit tests, `live` = checked against the
+real service.
 
 - [x] A0 Scaffold: build, live
 - [x] A1 Core (models, parsers, KoSIT client, rules): build; [x] live (R0b live, L1)
 - [x] A2 Data (generator, AP policy, SKR03 subset, migrations): build; [x] live (R0b live, L1; the PDF/A line moved to A9)
 - [x] A3 Extraction (text, OCR, LLM extraction, evidence check): build; [ ] live (R0b, A5)
 - [x] R0a Environment (dev container, Dockerfile, Compose, lockfile): [x] build, [x] live (L1)
-- [x] R0b Catch-up: [x] build (cloud, S1), [x] live (L1; the PDF/A line moved to A9)
+- [x] R0b Catch-up: [x] build (S1), [x] live (L1; the PDF/A line moved to A9)
 - [x] A4 Models + eval: [x] build (S2), [x] live (L1; raw scores, no calibration, owner decision)
 - [ ] A5 Agent: [x] build (S3), [ ] live (L1: probe, agent and extraction recordings done; owner review open, STOP)
 - [ ] A6a UI design: [x] prototype built (S4, on `pranav/a6a-ui-design`, not merged), [ ] owner approval (STOP)
-- [ ] A6b API + UI: [ ] build (S5), [ ] live (STOP)
-- [ ] A7 Monitoring: [ ] build (S5), [ ] live
-- [ ] A8 Infra: build, live (laptop)
-- [ ] A9 Ship: CI, Azure, release gate, README (laptop; STOPs)
+- [ ] A6b API + UI (STOP)
+- [ ] A7 Monitoring
+- [ ] A8 Infra
+- [ ] A9 Ship: CI, Azure, release gate, README (STOPs)
 
-## R0b cloud findings (from the audit before S1)
+## R0b findings (from the audit before S1)
 1. `config.py` had no key or base-URL fields and an MLflow default the library refuses. Done in S1.
-2. `CLAUDE.md` pointed at Stage B while this file said Stage A. Done in S1.
+2. The instruction file pointed at Stage B while this file said Stage A. Done in S1.
 3. `engine._evidence_reasons` reports one code once; `run` de-duplicates codes, so REVIEW reasons are complete. Not a defect, closed.
 4. `legal.py` lacks the §27 Abs. 38 UStG transition dates. Deferred until a rule needs them.
 5. Missing tests for `legal.py` and the `db migrate` / `db load` handlers. Done in S1 (`test_legal.py`, `test_cli.py`).
@@ -91,9 +91,9 @@ One line each: date, decision, reason.
 - 2026-10-31: `ExtractedInvoice` is typed (`Extracted[Decimal]`, `Extracted[date]`), so a bad amount or date fails validation and triggers the one retry. It carries what the rules need (addresses, line price, line net sum, VAT breakdown, amount due). Line VAT category is set to `S` only for a positive rate; a 0 % rate leaves it empty.
 - 2026-10-31: Replay fixtures `tests/fixtures/replay/extract_*.json` hold `{pdf, content}`, `content` being the JSON object the model would return. The third PDF is the synthetic `inv_00001.pdf` (copied to `tests/fixtures/synth/`), not a third corpus file: the corpus has no other plain-layout PDF in the fixtures and the unstructured Hetzner PDF names a person.
 - 2026-10-31: Quote check compares with whitespace collapsed (line breaks in the PDF text layer would otherwise reject correct quotes); it is case- and character-exact otherwise.
-- 2026-11-02: Stage A/B split dropped. Each phase has a `build` and a `live` part; the cloud does `build`, the laptop does `live`. Reason: the whole repo is on the owner's laptop now, and writing five phases without running them only moves the risk to the end.
-- 2026-11-02: Copilot files removed; `CLAUDE.md` holds the conventions and `.claude/commands/{build,check,verify}.md` replace the prompt files. Reason: the project is now built with Claude Code.
-- 2026-11-02: Branches are named `pranav/<phase>-<topic>`, one per session. Reason: the random cloud branch name says nothing about the work.
+- 2026-11-02: Stage A/B split dropped. Each phase had a `build` and a `live` part, built on different machines. Reason: the whole repo is on the owner's laptop now, and writing five phases without running them only moves the risk to the end.
+- 2026-11-02: The old editor prompt files were replaced by one conventions file and three session commands (`build`, `check`, `verify`). Reason: one place for the working rules.
+- 2026-11-02: Branches are named `pranav/<phase>-<topic>`, one per session. Reason: a random branch name says nothing about the work.
 - 2026-11-02: `Makefile` gets `check` only; `up`, `down`, `test-integration` and `lock` arrive with the Compose file in R0a. Reason: no target for a file that does not exist.
 - 2026-11-02: `Settings` holds `openai_api_key`, `openai_base_url` and `anthropic_api_key` (SecretStr); `mlflow_tracking_uri` defaults to `sqlite:///mlflow.db`. Reason: `.env` is read by pydantic-settings and not copied into `os.environ`, so `llm.py` must pass keys explicitly; MLflow 3.17 refuses the file store.
 - 2026-11-02: The "tesseract binary is not installed in this WSL" line above is obsolete: R0a puts tesseract with the `deu` data into the dev container image.
@@ -109,13 +109,13 @@ One line each: date, decision, reason.
 - 2026-11-02: `pipeline.process` takes file bytes, not a path (SPEC 3.13 says path). Reason: the API receives uploads.
 - 2026-11-02: `einvoice convert <file> --out <xml>` instead of `convert <invoice_id>` (SPEC 3.11). Reason: no stored invoices before A6b; switch to the id there.
 - 2026-11-02: `einvoice eval` reads replay responses from `<dir>/replay/<id>.json` (`{pdf, content}`, the A3 fixture format); PDFs and scans without one are skipped and counted. Thresholds: extraction 0.5 to 0.99 (6 values), GL 0 to 1 in steps of 0.01; the operating point is the highest validation coverage with zero wrong bookings, ties to the stricter thresholds; the rule-of-three bound is capped at 1.
-- 2026-11-02: `cli.main` sets `MLFLOW_DISABLE_TELEMETRY=true` unless set, and `tests/conftest.py` sets it. Reason: MLflow 3.17 sends usage telemetry over the network by default; the cloud proxy blocked it during a test run.
+- 2026-11-02: `cli.main` sets `MLFLOW_DISABLE_TELEMETRY=true` unless set, and `tests/conftest.py` sets it. Reason: MLflow 3.17 sends usage telemetry over the network by default; the proxy of the build machine blocked it during a test run.
 - 2026-11-02: R0a: `requirements.lock` is a plain `pip freeze` written by `make lock` from a clean python:3.12-slim container, with torch installed first from the PyTorch CPU index and that index as the first line of the file. Reason: pip alone is enough because `pyproject.toml` already pins with `~=`; uv or pip-tools would be a new tool for a file that changes rarely.
 - 2026-11-02: R0a: one `Dockerfile` for dev and later api and ui, with the dev tools (pytest, ruff, make, git) in it; the user is uid 1000. Reason: tests run on the image that ships; a root user would leave root-owned `.pytest_cache` and `data/synth` in the mounted repo. The HF model cache is a named volume so a rebuild does not download e5 again.
 - 2026-11-02: R0a: all three services sit in the Compose profile `core`, ports are bound to 127.0.0.1, the Postgres image is `pgvector/pgvector:pg16`, and `devcontainer.json` names the three services in `runServices`. `make install` is removed (the lock replaces it); `up`, `down` and `lock` run on the host, the other targets inside the container.
 - 2026-11-02: R0a: the validator image pins jar v1.6.3 and configuration v2026-08-31 (XRechnung 3.0.2) as build ARGs, the same versions as `DATA_SOURCES.md`; Temurin 21 JRE because the configuration docs ask for Java 11 or later. `ADD --chmod=644` because a downloaded file is root-only otherwise and the daemon runs as a system user.
 - 2026-11-02: `models.value_of` and `ustg14.compact_vat_id` are shared helpers. Reason: the field-unwrap and VAT-id compaction had several copies; evaluation must compare an extracted "DE 123 456 789" with the compact master-data id.
-- 2026-11-02: S3 branch `pranav/a5-agent` starts from `origin/main` (owner: A4 and R0a are merged). The cloud venv has no torch: the PyTorch CPU index is blocked here, so the lock was installed without torch and sentence-transformers; unit tests stub the encoder anyway.
+- 2026-11-02: S3 branch `pranav/a5-agent` starts from `origin/main` (owner: A4 and R0a are merged). That venv has no torch: the PyTorch CPU index was blocked there, so the lock was installed without torch and sentence-transformers; unit tests stub the encoder anyway.
 - 2026-11-02: `llm.chat_model(settings, replay_file=None)`; replay needs the file. Agent replay fixtures are `{case, source, responses: [{content, tool_calls}]}` with `source` "hand-written" or "recorded from <provider>:<model>", so a report can say where its answers came from. Extraction keeps its `{pdf, content}` format (A3, brief). `llm.complete(model, prompt)` is the `complete` extraction takes.
 - 2026-11-02: `agent/evals.py` (not named in the SPEC) runs `evals/agent_cases.yaml`; `einvoice agent-eval [--record]` writes `reports/agent_eval.json`. Each case fixes the tool answers and `search_rules` returns the case's chunks for any query, so a run depends only on the model and a recording replays identically. Baseline: escalate every invoice. PyYAML (already in the lock) is now a direct dependency of the `agent` extra for the SPEC's YAML file.
 - 2026-11-02: `einvoice db index` builds `rule_chunks` from `data/raw` and the AP policy. Reason: the RAG needs the table filled and the SPEC names no command.
@@ -208,7 +208,7 @@ raw scores after the owner's decision. The committed `reports/` are from that se
   0.82 tax advice hour 4955 for 4950, then 0.67 and below. These are neighbouring accounts that
   the generator maps per vendor (`alt_account`), not a pipeline defect.
 
-## A4 findings, superseded by the live findings above (S2, cloud run on seed 1, 2000 invoices, hashing stub instead of e5, KoSIT skipped)
+## A4 findings, superseded by the live findings above (S2, run without services on seed 1, 2000 invoices, hashing stub instead of e5, KoSIT skipped)
 Numbers are not quoted here because they come from a stubbed run outside `reports/`; rerun
 `einvoice train` and `einvoice eval` live to get them.
 - Isotonic calibration as prescribed (`CalibratedClassifierCV`, seller-grouped `GroupKFold(5)`) did not beat the raw TF-IDF model on validation ECE, and it cut coverage at 98 % precision to a small fraction of the raw model's on both validation and test. `ensemble=False` and sigmoid did not change that. Cause: train folds (unseen sellers) are harder than the six validation sellers, so calibrated scores come out underconfident there, and isotonic steps put many lines on one plateau. Not turned into a passing test because it does not hold; `gl_coder.json` records `ece` and `ece_uncalibrated` side by side. Owner decision for the live run: keep as specified, or try top-label isotonic on out-of-fold scores.
@@ -225,9 +225,9 @@ covers it, and deleting the line.
 - [open: A9] `synth/generate.py`: the ZUGFeRD PDFs (reportlab plus `drafthorse.pdf.attach_xml`) are not valid PDF/A-3. Checked 2026-11-03 with Mustang-CLI 2.26.0 (the jar's sha256 equals GitHub's digest for core-2.26.0), run in a container without network: the control `tests/fixtures/corpus/MustangGnuaccountingBeispielRE-20201121_508.pdf` is PDF/A-3u compliant; `data/synth/invoices/inv_00011.pdf` and `inv_00012.pdf` (seed 1) fail PDF/A-3b on the same two rules, ISO 19005-3 §6.2.11.4.1 (Helvetica and Helvetica-Bold are not embedded) and §6.2.4.3 (DeviceGray without an output intent). The XML of inv_00012 is valid; the XML of inv_00011 fails only on its injected `vat_sum_off`. Mustang exits 0 for inv_00012 although its PDF is invalid, so a check must read the report, not the exit code. The owner accepted this as a limitation on 2026-11-03 and the README Limitations names it; generate.py is unchanged. A9 closes the line by making the generator write PDF/A-3 (embedded fonts, an output intent) or by keeping the README sentence.
 - [open: A5 owner] `extraction/prompts/extract_de.txt`: all 254 validation and test PDFs and scans recorded from gemini-3.5-flash-lite (2026-11-16); field accuracy is in "A5 live findings". The replies sit in the git-ignored `data/synth/replay/`, so a fresh clone cannot reproduce the committed `reports/metrics.json` and CI skips PDFs and scans, until the owner decides to commit them (STOP).
 - [open: A5] `evaluate.run_gold`: PDFs and scans count only where a reply exists under `<dir>/replay/`; scans also need tesseract.
-- [open: A6b] `llm.py`: the `ollama` and `anthropic` branches never reached a provider [cloud-built]. The `openai` branch is live-checked with Gemini (tool calls with thought signatures, JSON answers).
+- [open: A6b] `llm.py`: the `ollama` and `anthropic` branches never reached a provider. The `openai` branch is live-checked with Gemini (tool calls with thought signatures, JSON answers).
 - [open: A5 owner] `agent/prompts/review_en.txt`: recorded from gemini-3.5-flash-lite, 25 of 32 cases pass (see "A5 live findings"). The owner reviews the fixtures in `evals/recorded/gemini-3.5-flash-lite/` and decides how recorded and hand-written replays coexist (STOP).
-- [open: A6b] `db/db.py::fetch_invoice`, `fetch_purchase_order`, `fetch_vendor_history` and the MCP tools on top: never ran against Postgres [cloud-built]; the stdio test only lists the tools. Full use needs stored invoices (A6b).
+- [open: A6b] `db/db.py::fetch_invoice`, `fetch_purchase_order`, `fetch_vendor_history` and the MCP tools on top: never ran against Postgres; the stdio test only lists the tools. Full use needs stored invoices (A6b).
 
 ## Blockers
 Anything that stopped progress twice in a row, with what was tried.

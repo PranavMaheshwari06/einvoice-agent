@@ -83,5 +83,5 @@ places, and I kept both. Right after the merge it was 7 ahead and 0 behind.
 
 Why the next branch starts from the updated `main`: a branch started from an older branch
 carries commits that are already merged, or misses newer ones, and then the same files collide
-as here. `pranav/a5-agent` and the cloud copy `claude/a5-agent-implementation-t3sdlm` both end
-at `dcc73a6`, which is now in `main`, so either branch can be deleted; its commits stay.
+as here. `pranav/a5-agent` and a second copy of it both ended
+at the same commit, which is now in `main`, so either branch can be deleted; its commits stay.
