@@ -138,9 +138,9 @@ def test_tool_call_without_extra_content_is_sent_as_openai_expects():
 
 
 def test_anthropic_takes_the_key_from_settings():
-    settings = Settings(llm_provider="anthropic", llm_model="claude-x", anthropic_api_key="k")
+    settings = Settings(llm_provider="anthropic", llm_model="model-x", anthropic_api_key="k")
     model = chat_model(settings)
-    assert model.model == "claude-x"
+    assert model.model == "model-x"
     assert model.anthropic_api_key.get_secret_value() == "k"
 
 

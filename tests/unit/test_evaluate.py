@@ -211,7 +211,7 @@ def test_a_split_without_processed_invoices_is_refused(gold_dir, suggest, tmp_pa
 def test_recording_saves_each_live_reply_in_the_replay_format(gold_dir, suggest, tmp_path):
     directory = tmp_path / "no_scans"
     shutil.copytree(gold_dir, directory)
-    # Scans need tesseract, which a cloud session lacks; PDFs exercise the same recording path.
+    # Scans need tesseract; PDFs exercise the same recording path.
     records = [r for r in read_gold(gold_dir) if r["format"] != "scan"]
     (directory / "gold.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
     replay_dir = tmp_path / "replay"
