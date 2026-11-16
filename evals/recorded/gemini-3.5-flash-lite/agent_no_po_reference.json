@@ -1,0 +1,36 @@
+{
+ "case": "no_po_reference",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1015
+     },
+     "id": "call_15909645437816447738",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "PO reference required purchase order Bestellnummer Pflichtangabe"
+     },
+     "id": "call_13719256597162719252",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Die Rechnung enthält keine Bestellnummer (Bestellreferenz BT-13), die laut den Rechnungsprüfungsrichtlinien zwingend erforderlich ist.\", \"citations\": [\"AP-purchase-order-matching\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nvielen Dank für Ihre Rechnung RE-2026-0412 vom 14.09.2026. Bitte beachten Sie, dass auf der Rechnung die zugehörige Bestellnummer (Bestellreferenz) fehlt.\\n\\nWir bitten Sie, uns eine korrigierte Rechnung mit Angabe der Bestellnummer zukommen zu lassen.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}

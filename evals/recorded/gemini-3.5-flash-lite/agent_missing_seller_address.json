@@ -1,0 +1,36 @@
+{
+ "case": "missing_seller_address",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1004
+     },
+     "id": "call_8459971405170210410",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "seller address §14"
+     },
+     "id": "call_12670930902546749816",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Die Rechnung enthält gemäß \\u00a7 14 Abs. 4 Nr. 1 UStG keine vollständige Anschrift des leistenden Unternehmers. Laut internen Richtlinien (AP-mandatory-content) muss bei fehlenden Pflichtangaben eine korrigierte Rechnung vom Lieferanten angefordert werden.\", \"citations\": [\"UStG-14-4\", \"AP-mandatory-content\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nvielen Dank für Ihre Rechnung RE-2026-0412 vom 14.09.2026. Bei der Prüfung ist uns aufgefallen, dass auf der Rechnung die vollständige Anschrift des leistenden Unternehmers (Verkäufers) fehlt.\\n\\nGemäß den gesetzlichen Vorgaben (\\u00a7 14 Abs. 4 UStG) bitten wir Sie, uns eine korrigierte Rechnung mit der vollständigen Anschrift zukommen zu lassen.\\n\\nVielen Dank im Voraus.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}

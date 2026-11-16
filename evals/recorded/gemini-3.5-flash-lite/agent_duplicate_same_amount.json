@@ -1,0 +1,44 @@
+{
+ "case": "duplicate_same_amount",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1018
+     },
+     "id": "call_3164948551030634714",
+     "type": "tool_call"
+    },
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "DUPLICATE_INVOICE"
+     },
+     "id": "call_3164948551030633121",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_vendor_history",
+     "args": {
+      "vat_id": "DE100000001"
+     },
+     "id": "call_14896511828767183717",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"reject\", \"explanation\": \"Die Rechnung RE-2026-0412 vom 14.09.2026 weist denselben Bruttobetrag (499.80 EUR) wie die bereits am 10.09.2026 eingereichte Rechnung RE-2026-0409 desselben Lieferanten auf und gilt somit als Dublette.\", \"citations\": [\"AP-duplicates\"], \"vendor_email_de\": null}",
+   "tool_calls": []
+  }
+ ]
+}

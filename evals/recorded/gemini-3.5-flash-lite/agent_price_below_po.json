@@ -1,0 +1,49 @@
+{
+ "case": "price_below_po",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1012
+     },
+     "id": "call_3023306644212688937",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_purchase_order",
+     "args": {
+      "po_number": "PO-2026-0117"
+     },
+     "id": "call_4290773352379948399",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "PRICE_OUTSIDE_TOLERANCE price difference tolerance purchase order invoice"
+     },
+     "id": "call_3212002910516538921",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Die Rechnung weist einen Einzelpreis von 95,00 EUR f\\u00fcr 'Toner schwarz' aus, w\\u00e4hrend in der Bestellung (PO-2026-0117) 105,00 EUR vereinbart wurden. Die Abweichung liegt damit au\\u00dferhalb der erlaubten Toleranz von maximal 2 Prozent gem\\u00e4\\u00df Richtlinie.\", \"citations\": [\"AP-price-tolerance\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nbei der Pr\\u00fcfung Ihrer Rechnung RE-2026-0412 vom 14.09.2026 haben wir eine Abweichung beim Einzelpreis f\\u00fcr 'Toner schwarz' festgestellt. Auf der Bestellung PO-2026-0117 ist ein Preis von 105,00 EUR vereinbart, w\\u00e4hrend in der Rechnung 95,00 EUR berechnet wurden.\\n\\nBitte pr\\u00fcfen Sie dies und lassen Sie uns ggf. eine berichtigte Rechnung zukommen.\\n\\nMit freund\\u00fcndlichen Gr\\u00fc\\u00dfen\\nBeispiel Handels GmbH\"}",
+   "tool_calls": []
+  }
+ ]
+}

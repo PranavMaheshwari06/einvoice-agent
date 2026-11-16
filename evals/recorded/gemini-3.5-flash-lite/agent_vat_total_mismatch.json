@@ -1,0 +1,36 @@
+{
+ "case": "vat_total_mismatch",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1007
+     },
+     "id": "call_11863297051180610549",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "UStG §14 VAT amount calculation mismatch calculation error invoice correction"
+     },
+     "id": "call_10942272146442018699",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"The invoice shows a VAT total of 81.20 EUR on a net amount of 420.00 EUR at a 19% VAT rate, whereas the mathematically correct VAT amount is 79.80 EUR (420.00 * 0.19). According to UStG-14-4 and AP-automatic-booking, invoices with arithmetic or content discrepancies cannot be booked automatically and require correction.\", \"citations\": [\"AP-automatic-booking\", \"UStG-14-4\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nbei der Prüfung Ihrer Rechnung RE-2026-0412 vom 14.09.2026 ist ein Rechenfehler beim Mehrwertsteuerbetrag aufgefallen.\\n\\nDer Nettobetrag beträgt 420,00 EUR. Bei einem Steuersatz von 19 % ergibt sich ein Steuerbetrag von 79,80 EUR (auf der Rechnung sind 81.20 EUR ausgewiesen).\\n\\nBitte senden Sie uns eine korrigierte Rechnung zu.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}

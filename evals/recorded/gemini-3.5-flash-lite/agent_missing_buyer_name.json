@@ -1,0 +1,36 @@
+{
+ "case": "missing_buyer_name",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1005
+     },
+     "id": "call_3568261790334541198",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "Pflichtangaben Rechnung Name des Leistungsempfängers UStG § 14"
+     },
+     "id": "call_846303230262089835",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\n  \"action\": \"request_correction\",\n  \"explanation\": \"Gemäß § 14 Abs. 4 Nr. 1 UStG muss eine Rechnung den vollständigen Namen und die vollständige Anschrift des Leistungsempfängers enthalten. Auf der Rechnung RE-2026-0412 fehlt der Name des Käufers (buyer_name ist null). Daher muss eine korrigierte Rechnung vom Lieferanten angefordert werden.\",\n  \"citations\": [\n    \"UStG-14-4\",\n    \"AP-mandatory-content\"\n  ],\n  \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nbei der Prüfung Ihrer Rechnung RE-2026-0412 vom 14.09.2026 haben wir festgestellt, dass der Name des Leistungsempfängers fehlt. Gemäß den gesetzlichen Vorgaben (§ 14 Abs. 4 UStG) ist dieser Angabe zwingend erforderlich.\\n\\nBitte senden Sie uns eine korrigierte Rechnung zu, die unseren vollständigen Firmennamen und unsere Anschrift enthält.\\n\\nVielen Dank im Voraus.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"\n}",
+   "tool_calls": []
+  }
+ ]
+}
