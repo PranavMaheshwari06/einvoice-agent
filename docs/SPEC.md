@@ -299,9 +299,11 @@ Unique constraint on (seller_vat_id, invoice_number) backs the duplicate rule.
 
 ## 7. Deployment (built phase by phase; the environment first, the rest in A4-A8)
 - Dev container (`.devcontainer/`, R0a): VS Code opens the repo in the `dev` Compose service, so a
-  fresh clone gives the same Python, tesseract and pinned packages (`requirements.lock`).
-- One Docker image (`deploy/docker/Dockerfile`, python slim, CPU-only torch wheels) used for
-  api, ui and jobs with different commands; a second small image for the KoSIT validator
+  fresh clone gives the same Python, tesseract and pinned packages (`requirements.lock`). The
+  stack stays up when the editor closes; the editor starts `dev`, `postgres` and `validator`
+  only.
+- One Docker image `einvoice-app` (`deploy/docker/Dockerfile`, python slim, CPU-only torch wheels),
+  built by the `dev` service and reused by mlflow, api, ui and jobs with different commands; a second small image for the KoSIT validator
   (`deploy/docker/validator.Dockerfile`, Temurin JRE, daemon on port 8081).
 - `deploy/compose.yaml`: dev, postgres (pgvector/pgvector), validator from R0a; mlflow from A4;
   api from A6b-1, ui from A6b-2; prometheus, grafana from A7. Services sit in profiles (`core`, `ml`, `obs`)

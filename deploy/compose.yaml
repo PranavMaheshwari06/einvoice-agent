@@ -5,9 +5,12 @@ name: einvoice
 services:
   dev:
     profiles: [core]
+    # The only build of the Python image; mlflow and the later services reuse the tag.
+    image: einvoice-app
     build:
       context: ..
       dockerfile: deploy/docker/Dockerfile
+    init: true
     command: sleep infinity
     volumes:
       - ..:/workspace
@@ -40,6 +43,7 @@ services:
 
   validator:
     profiles: [core]
+    init: true
     build:
       context: docker
       dockerfile: validator.Dockerfile
@@ -53,9 +57,8 @@ services:
 
   mlflow:
     profiles: [ml]
-    build:
-      context: ..
-      dockerfile: deploy/docker/Dockerfile
+    image: einvoice-app
+    init: true
     # MLflow 3.17 matches the Host header exactly (port included) and rejects other hosts.
     command: >-
       mlflow server --host 0.0.0.0 --port 5000
