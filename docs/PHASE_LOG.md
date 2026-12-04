@@ -202,3 +202,21 @@ are read in A8 and A6b-1. A review of the draft by a reader with a fresh context
 the code; the main ones are applied (who may correct, a separate table for the originals, a read-only
 role for the agent, roles in throwaway test schemas, the scrypt memory limit) and listed in the STATE.md
 decision log. Result: docs only, ruff clean. Next: the owner's A5 review, then A6b-1.
+
+## L1, A5 owner review and A6a answers (2026-12-04)
+
+The owner reviewed A5 and A6a. A product-owner reading of the recorded agent run found two
+patterns the citation guardrail lets through: approvals of invoices whose reason only the
+document or the validator can clear (the explanations claim a check the model never made), and
+a vendor email asking the invoice's sender to confirm a changed IBAN, which is the usual
+invoice-fraud path. A new guardrail (`UNVERIFIABLE_ACTION`, SPEC 3.7) escalates those, keeps the
+model's citations and drops the email; five tests failed before it. Replaying the recorded run:
+25 of 32 passed as before, action accuracy 0.781 to 0.906, and the report states which
+escalations the guardrail made. The rule was written after seeing the cases, so that number is
+not held-out. `agent-eval --replay-dir` reads either the hand-written fixtures or a recording,
+and a test pins the committed report to the replay of the recording. A6a: FastAPI + Jinja2 +
+HTMX with motion from CSS and the View Transitions API; the answers are in the brief. The dev
+image gets `gh` and a volume for its login. `pip-audit` found an mlflow and a setuptools
+advisory, neither reachable in this setup; both are raised in A6b-1. The two S4 commits were
+rewritten to the owner's identity on request. Open: whether to commit the extraction replies.
+Result: ruff clean, 357 passed, 8 integration passed.

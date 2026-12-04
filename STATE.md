@@ -2,30 +2,37 @@
 
 Read this first in every session. Update it before every commit.
 
-Current phase: **A5 live and A6a UI design, both waiting for the owner's review (STOP)**. A0 to
-A5 are built; R0a, R0b and A4 are live and merged. Everything not yet in `main` sits on one
-branch, `pranav/a6a-ui-design`: A5 live, the SPEC hardening, the single-image dev stack and the
-A6a prototype (merged together on 2026-12-04).
+Current phase: **A5 owner review done except one decision; A6a approved** (2026-12-04). A0 to
+A5 are built; R0a, R0b and A4 are live and merged. Everything not yet in `main` sits on
+`pranav/a6a-ui-design`: A5 live, the SPEC hardening, the single-image dev stack, the A6a
+prototype with the owner's answers, and the A5 action guardrail.
 Design: `docs/SPEC.md`. History: `docs/PHASE_LOG.md`.
 
 ## Next session
-Laptop (dev container). No build session starts before the owner steps 1 to 4 below.
+Laptop (dev container).
 
-Branch chain, oldest first (each holds the one before it): `pranav/a5-live` ->
-`pranav/spec-hardening` -> `pranav/dev-env-single-image` -> `pranav/a6a-ui-design`. One pull
-request from `pranav/a6a-ui-design` into `main` brings all of it in; the older branches need no
-pull request of their own.
-
-1. Owner, A5 review (STOP), see "A5 live findings": how recorded and hand-written agent replies coexist, whether to accept the 7 agent failures, whether to commit the extraction replies so CI counts PDFs and scans, the extraction accuracy. The recording settings are `LLM_MODEL=gemini-3.5-flash-lite` and `LLM_REQUESTS_PER_MINUTE=14`; the key stays in `.env` (`LLM_PROVIDER=openai`, `OPENAI_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/`); free tier only for synthetic data.
-2. Owner, SPEC 3.14 "Security": read it.
-3. Owner, A6a review (STOP): read `docs/ui/brief.md`, open `docs/ui/prototype/index.html` in a browser, answer the six open points at the end of the brief (stack, API gaps, evidence boxes, explanation language, IBAN confirmation, template), and confirm that SPEC 3.14 overrides two points of the brief (login and users are part of the UI; no inline script). The answers go into the decision log.
-4. Owner: open and merge the pull request `pranav/a6a-ui-design` -> `main`.
-5. Session A6b-1 (API and security base, SPEC 3.14 items 1 to 8 and 10, and the `S` rules of item 11) on `pranav/a6b1-api-security`, started from the updated `main`. Open it with the 3 API additions the owner approves at the A6a review.
-6. Session A6b-2 (UI) on `pranav/a6b2-ui`. Brief from S4:
-   - Read first: the owner's answers in the decision log, `docs/ui/brief.md`, SPEC 3.12, 3.13, 6, 8.
-   - Build the screens of the prototype as server-rendered templates with the approved stack; the string list `docs/ui/prototype/strings.js` becomes one Python dict with the same keys.
-   - Persistence in `db.py`: store invoice, checks, decision; proposals, bookings and corrections as the brief's decision flow describes (approve, correct, reject).
-   - The prototype and its sample data stay under `docs/ui/` as the design record; the app does not load them.
+0. Owner, on the host: `make up` rebuilds `einvoice-app` with `gh` and adds the `gh-config`
+   volume (decision log 2026-12-04); this restarts the dev container. Then, once, inside it:
+   `gh auth login`, and `git config --local credential.https://github.com.helper '!gh auth git-credential'`.
+1. Owner, the one open A5 decision (STOP): commit the 254 extraction replies under
+   `evals/recorded/gemini-3.5-flash-lite/extraction/` or keep them local (UNVERIFIED line), and
+   whether a paid key is used for repeated agent runs (one run is one sample).
+2. Owner: open and merge the pull request `pranav/a6a-ui-design` -> `main` ("Create a merge
+   commit"). The older branches `pranav/a5-live`, `pranav/spec-hardening` and
+   `pranav/dev-env-single-image` are inside it and need no pull request.
+3. Session A6b-1 (API and security base, SPEC 3.14 items 1 to 8 and 10, and the `S` rules of
+   item 11) on `pranav/a6b1-api-security`, started from the updated `main`. It adds the three
+   API endpoints of the brief's answer 2 and starts with the `pip-audit` findings (UNVERIFIED).
+   First message: "Start A6b-1 from STATE.md."
+4. Session A6b-2 (UI) on `pranav/a6b2-ui`. Brief from S4 and the owner's answers in
+   `docs/ui/brief.md`:
+   - FastAPI + Jinja2 + HTMX; motion from CSS transitions, the View Transitions API and htmx
+     swap classes, in static files only (SPEC 3.14 item 3).
+   - Build the screens of the prototype as server-rendered templates; the string list
+     `docs/ui/prototype/strings.js` becomes one Python dict with the same keys.
+   - Persistence in `db.py`: store invoice, checks, decision; proposals, bookings and
+     corrections as the brief's decision flow describes (approve, correct, reject).
+   - The prototype and its sample data stay under `docs/ui/` as the design record.
 
 Do not touch: the files under `docs/ui/` until A6b-2.
 
@@ -57,8 +64,8 @@ real service.
 - [x] R0a Environment (dev container, Dockerfile, Compose, lockfile): [x] build, [x] live (L1)
 - [x] R0b Catch-up: [x] build (S1), [x] live (L1; the PDF/A line moved to A9)
 - [x] A4 Models + eval: [x] build (S2), [x] live (L1; raw scores, no calibration, owner decision)
-- [ ] A5 Agent: [x] build (S3), [ ] live (L1: probe, agent and extraction recordings done; owner review open, STOP)
-- [ ] A6a UI design: [x] prototype built (S4, on `pranav/a6a-ui-design`, not merged), [ ] owner approval (STOP)
+- [ ] A5 Agent: [x] build (S3), [ ] live (L1: recordings done; owner review 2026-12-04 done except the extraction-replies decision, STOP)
+- [x] A6a UI design: [x] prototype built (S4), [x] owner approval (2026-12-04, answers in `docs/ui/brief.md`)
 - [ ] A6b-1 API and security base (STOP: the owner reads the LLM data-flow table)
 - [ ] A6b-2 UI (STOP: the owner tries 5 cases)
 - [ ] A7 Monitoring
@@ -162,6 +169,11 @@ One line each: date, decision, reason.
 - 2026-11-16: `pranav/spec-hardening` is based on `pranav/a5-live`, not on `main`, and is a plain branch instead of a worktree. Reason: the A5 branch already changed SPEC and STATE, so a branch from `main` would conflict there, and the recording that needed the isolation has finished.
 - 2026-11-16: A fresh-context review of the SPEC 3.14 draft found 19 points; the ones that changed the design are applied. A correction books the invoice, so only the `approver` may correct, approve or reject. Originals go to their own table `invoice_files` (INSERT and SELECT only) because the app role must not be able to UPDATE a stored original; `audit_log` is append-only the same way. The agent's database tools get a read-only role through a second setting `agent_database_url`, which `agent/graph.py` hands to the MCP subprocess (two real values: the app role and the read-only role). The role migration creates roles only if missing and grants on the current schema, because roles are cluster-wide and the integration tests use throwaway schemas. Password hashing runs with an explicit `maxmem` and at most two parallel hashes (checked: the default limit rejects the usual scrypt cost, and there is no rate limiting). Upload type detection follows `parsing/detect.py`, and a rendered-size cap is added because `ocr.py` renders at 300 dpi. The prompt-injection test asserts the rules' decision, not model text, and its live run is a write-up, not a new report file. `config.py` defaults `database_url` to the Compose password, so A6b-1 removes that default. `bookings`, `corrections` and `audit_log` are kept on the 10-year side (Aufzeichnungen).
 - 2026-12-02: One Python image `einvoice-app`: `dev` builds it, `mlflow` reuses the tag. Reason: two services built the same Dockerfile into two tags (`einvoice-dev`, `einvoice-mlflow`), so a changed `requirements.lock` could leave the MLflow server on older packages than the client.
+- 2026-12-04: A5 review. Guardrail `UNVERIFIABLE_ACTION` in `agent/graph.py::check_action` (SPEC 3.7): `approve_booking` is refused for `NOT_VALIDATED`, `EVIDENCE_NOT_FOUND` and `LOW_EXTRACTION_CONFIDENCE`, and with `BANK_DETAILS_CHANGED` only reject or escalate stand and no vendor email is drafted. Reason: in the recorded run the model approved three invoices it could not have checked, with an invented check in the explanation, and drafted an email asking the invoice's sender to confirm a new IBAN, the usual invoice-fraud path; the AP policy asks for a known channel. Written after seeing these cases, so the guarded action accuracy is not a held-out number; the prompt and the cases are unchanged.
+- 2026-12-04: Recorded and hand-written agent replies coexist: `tests/fixtures/replay/` stays hand-written and is the contract of the graph and guardrails (every case reaches its expected proposal); `evals/recorded/<model>/` is the evidence, and `reports/agent_eval.json` is its replay, pinned by `test_the_committed_agent_report_is_the_replay_of_the_recorded_run`. `einvoice agent-eval --replay-dir` chooses between them (two real values). `evals/recorded/gemini-3.5-flash-lite/agent_eval.json` keeps the report of the recording run itself.
+- 2026-12-04: A6a answers (owner): FastAPI + Jinja2 + HTMX with motion from CSS and the View Transitions API; React was considered and not taken (Node build, npm supply chain outside the A9 scans, JSON API with token CSRF, more code to defend). Points 2 to 6 as recommended in the brief; SPEC 3.14 overrides the brief on login and inline script.
+- 2026-12-04: `gh` from Debian (2.46.0 in trixie) in the image and a `gh-config` volume for its login. Reason: pushes and pull requests from the dev container without the editor's credential helper; the token stays out of the repository and survives rebuilds.
+- 2026-12-04: The two S4 commits were rewritten to the owner's name and noreply address and without tool trailers, and `pranav/a6a-ui-design` was force-pushed with a lease, on the owner's request. `main` keeps 13 older commits authored as the tool from the cloud sessions; `main` is never rewritten.
 - 2026-12-04: `pranav/dev-env-single-image` (which holds A5 live and the SPEC hardening) merged into `pranav/a6a-ui-design`. Reason: the A6a branch started from `pranav/a5-agent` and missed 21 commits of `main` and the chain; one branch with everything gives one pull request and lets A6b-1 start from `main` after one merge. Only STATE.md, GUIDE.md and PHASE_LOG.md conflicted; both sides kept.
 - 2026-12-02: `init: true` on `dev`, `mlflow` and `validator`. Reason: `sleep infinity` and the JVM ignore SIGTERM as PID 1, so every stop waited 10 s and ended in exit 137.
 - 2026-12-02: Dev container settings `updateRemoteUserUID: false`, `shutdownAction: none`, and `mlflow` removed from `runServices`. Reason: the image user and the host user are both uid 1000, so the UID wrapper image `vsc-einvoice-agent-*-uid` only added a duplicate; the validator needs about 60 s to become healthy, so the stack stays up between sessions; MLflow is first needed in A4 and not at editor start.
@@ -185,6 +197,12 @@ One line each: date, decision, reason.
   escalation (the model never sees the document); 1 asked the vendor to confirm a changed IBAN
   instead of escalating. The prompt was not changed to fit these cases (that would tune on the
   evaluation set); the owner decides.
+- Owner review (2026-12-04): the same recorded run replayed through the new `UNVERIFIABLE_ACTION`
+  guardrail (`reports/agent_eval.json`): still 25 of 32 passed, because the model's own answer did
+  not change; action accuracy 0.906 (was 0.781), citation recall 0.9, guardrail escalations
+  INVALID_PROPOSAL 3, UNVERIFIABLE_ACTION 4, INSUFFICIENT_EVIDENCE 2. The three wrong actions left
+  are escalations of invalid JSON, the safe direction; no approval stands where a case expects
+  escalation. The guardrail was written after these cases, so 0.906 is not a held-out figure.
 - Defect found and fixed: `evals.run` started a new event loop per case, and langchain-openai keeps
   its async connection pool on the first loop, so a live run failed from the second case on.
 - Extraction recording finished (2026-11-16): 254 of 254 validation and test PDFs and scans have a
@@ -249,11 +267,11 @@ covers it, and deleting the line.
 - [open: L1 owner] "Reopen in Container" in VS Code was not clicked; R0a checked `.devcontainer/devcontainer.json` with the devcontainer CLI (`up`, `exec`), which reads the same file.
 - [open: owner] `rules/ustg14.py::check_mandatory_fields`: applies the §33 UStDV small-invoice relief to every invoice with a gross total up to 250 EUR. §33 says that relief does not apply to invoices for services under §§ 3c, 6a and 13b UStG, and the rule does not look at that. Left unchanged on the owner's decision; the README Limitations names the gap. Decide whether the rule should check it.
 - [open: A9] `synth/generate.py`: the ZUGFeRD PDFs (reportlab plus `drafthorse.pdf.attach_xml`) are not valid PDF/A-3. Checked 2026-11-03 with Mustang-CLI 2.26.0 (the jar's sha256 equals GitHub's digest for core-2.26.0), run in a container without network: the control `tests/fixtures/corpus/MustangGnuaccountingBeispielRE-20201121_508.pdf` is PDF/A-3u compliant; `data/synth/invoices/inv_00011.pdf` and `inv_00012.pdf` (seed 1) fail PDF/A-3b on the same two rules, ISO 19005-3 §6.2.11.4.1 (Helvetica and Helvetica-Bold are not embedded) and §6.2.4.3 (DeviceGray without an output intent). The XML of inv_00012 is valid; the XML of inv_00011 fails only on its injected `vat_sum_off`. Mustang exits 0 for inv_00012 although its PDF is invalid, so a check must read the report, not the exit code. The owner accepted this as a limitation on 2026-11-03 and the README Limitations names it; generate.py is unchanged. A9 closes the line by making the generator write PDF/A-3 (embedded fonts, an output intent) or by keeping the README sentence.
-- [open: A5 owner] `extraction/prompts/extract_de.txt`: all 254 validation and test PDFs and scans recorded from gemini-3.5-flash-lite (2026-11-16); field accuracy is in "A5 live findings". The replies sit in the git-ignored `data/synth/replay/`, so a fresh clone cannot reproduce the committed `reports/metrics.json` and CI skips PDFs and scans, until the owner decides to commit them (STOP).
+- [open: A5 owner] `extraction/prompts/extract_de.txt`: all 254 validation and test PDFs and scans recorded from gemini-3.5-flash-lite (2026-11-16); field accuracy is in "A5 live findings". The replies sit in the git-ignored `data/synth/replay/`, so a fresh clone cannot reproduce the committed `reports/metrics.json` and CI skips PDFs and scans, until the owner decides to commit them (STOP). Committing them alone does not make `metrics.json` reproducible in a fresh clone: that also needs the generated `data/synth`, the MLflow champion and the live validator.
 - [open: A5] `evaluate.run_gold`: PDFs and scans count only where a reply exists under `<dir>/replay/`; scans also need tesseract.
 - [open: A6b] `llm.py`: the `ollama` and `anthropic` branches never reached a provider. The `openai` branch is live-checked with Gemini (tool calls with thought signatures, JSON answers).
-- [open: A5 owner] `agent/prompts/review_en.txt`: recorded from gemini-3.5-flash-lite, 25 of 32 cases pass (see "A5 live findings"). The owner reviews the fixtures in `evals/recorded/gemini-3.5-flash-lite/` and decides how recorded and hand-written replays coexist (STOP).
 - [open: A6b] `db/db.py::fetch_invoice`, `fetch_purchase_order`, `fetch_vendor_history` and the MCP tools on top: never ran against Postgres; the stdio test only lists the tools. Full use needs stored invoices (A6b).
+- [open: A6b-1] `pip-audit` on `requirements.lock` (2026-12-04): mlflow 3.17.2 has CVE-2026-53995 (path traversal in the FileStore trace endpoint; the advisory text says 3.17.1 and earlier, the fix list says 3.18.0); this stack uses the SQLite store bound to localhost, so it is not reachable now. setuptools 78.1.0 has four advisories (PackageIndex download, sdist manifest on macOS, legacy wheel install on Windows), all build-time paths this project does not use. Raise both with `make lock` in A6b-1 and rerun the tests; torch (CPU wheel) is not on PyPI and was not audited.
 - [open: A6b] `docs/ui/brief.md` open point 3: marking evidence on a real page image assumes the quote can be located with pdfplumber word positions (PDF) and tesseract word boxes (scan). Not tried; the prototype draws on an HTML page.
 
 ## Blockers
