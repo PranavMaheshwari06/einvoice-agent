@@ -161,3 +161,25 @@ def test_all_cases_share_one_event_loop():
     evals.run(CASES[:2], model_for, stand_in_chunks())
     assert len(loops) > 2
     assert len(set(map(id, loops))) == 1
+
+
+def test_summary_counts_guardrail_escalations_by_code():
+    summary = evals.summarize(scores_of(CASES))
+    assert summary["guardrail_escalations"] == {"INSUFFICIENT_EVIDENCE": 2}
+
+
+RECORDED_DIR = ROOT / "evals" / "recorded" / "gemini-3.5-flash-lite"
+
+
+def test_the_committed_agent_report_is_the_replay_of_the_recorded_run(tmp_path):
+    report = evals.evaluate(
+        CASES_FILE,
+        RECORDED_DIR,
+        stand_in_chunks(),
+        Settings(llm_provider="replay"),
+        tmp_path,
+        False,
+    )
+    committed = json.loads((ROOT / "reports" / "agent_eval.json").read_text(encoding="utf-8"))
+    assert report == committed
+    assert report["replay_fixtures"] == {"recorded from openai:gemini-3.5-flash-lite": len(CASES)}

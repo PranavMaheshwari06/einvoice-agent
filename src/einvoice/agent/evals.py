@@ -7,6 +7,7 @@ so a run depends only on the model. `search_rules` returns the case's chunks for
 import asyncio
 import json
 import logging
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
@@ -112,6 +113,10 @@ def summarize(scores: list[dict]) -> dict:
         "citation_recall": sum(s["citations"] for s in cited) / len(cited),
         "guardrail_cases": len(guarded),
         "guardrail_passed": sum(s["passed"] for s in guarded),
+        # A right action chosen by a guardrail, not the model, still fails on its reasons.
+        "guardrail_escalations": dict(
+            sorted(Counter(code for s in scores for code in s["proposal"].reasons).items())
+        ),
         "failures": [
             {"id": s["id"], "proposal": s["proposal"].model_dump()}
             for s in scores

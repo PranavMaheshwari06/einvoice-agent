@@ -123,7 +123,7 @@ def agent_eval(args: argparse.Namespace) -> None:
 
     chunks = {chunk.source_id: chunk for chunk in rag.corpus(RAW_DATA, AP_POLICY)}
     report = evals.evaluate(
-        AGENT_CASES, REPLAY_DIR, chunks, get_settings(), Path("reports"), args.record
+        AGENT_CASES, args.replay_dir, chunks, get_settings(), Path("reports"), args.record
     )
     print(f"{report['passed']} of {report['cases']} cases passed (model: {report['model']})")
     print("wrote reports/agent_eval.json")
@@ -206,6 +206,13 @@ def build_parser() -> argparse.ArgumentParser:
         "--record",
         action="store_true",
         help="use LLM_PROVIDER and save its replies as the cases' replay fixtures",
+    )
+    agent_command.add_argument(
+        "--replay-dir",
+        type=Path,
+        default=REPLAY_DIR,
+        help="replay fixtures to read, or to write with --record "
+        "(hand-written: tests/fixtures/replay; recorded: evals/recorded/<model>)",
     )
     agent_command.set_defaults(handler=agent_eval)
 
