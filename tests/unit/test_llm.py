@@ -1,8 +1,9 @@
 import json
 
 import pytest
-from langchain_core.messages import AIMessage
+from langchain_core.messages import AIMessage, HumanMessage
 
+from einvoice import llm
 from einvoice.config import Settings
 from einvoice.llm import ReplayChatModel, chat_model, complete, recorded
 
@@ -87,10 +88,67 @@ def test_openai_takes_key_and_base_url_from_settings():
     model = chat_model(settings)
     assert model.openai_api_base == "https://example.invalid/v1"
     assert model.openai_api_key.get_secret_value() == "test-key"
+    assert model.request_timeout == llm.REQUEST_TIMEOUT_SECONDS
+
+
+def gemini_model():
+    return chat_model(Settings(llm_provider="openai", llm_model="gemini-x", openai_api_key="k"))
+
+
+def gemini_response(tool_call: dict) -> dict:
+    return {
+        "choices": [
+            {
+                "message": {"role": "assistant", "content": None, "tool_calls": [tool_call]},
+                "finish_reason": "tool_calls",
+            }
+        ]
+    }
+
+
+def test_gemini_thought_signature_goes_back_with_its_tool_call():
+    signature = {"google": {"thought_signature": "c2lnbmF0dXJl"}}
+    tool_call = {
+        "id": "call_1",
+        "type": "function",
+        "function": {"name": "get_invoice", "arguments": '{"invoice_id": 7}'},
+        "extra_content": signature,
+    }
+    model = gemini_model()
+    message = model._create_chat_result(gemini_response(tool_call)).generations[0].message
+
+    payload = model._get_request_payload([HumanMessage("Look up invoice 7."), message])
+    sent = payload["messages"][1]["tool_calls"][0]
+    assert sent["id"] == "call_1"
+    assert sent["extra_content"] == signature
+
+
+def test_tool_call_without_extra_content_is_sent_as_openai_expects():
+    tool_call = {
+        "id": "call_1",
+        "type": "function",
+        "function": {"name": "get_invoice", "arguments": '{"invoice_id": 7}'},
+    }
+    model = gemini_model()
+    message = model._create_chat_result(gemini_response(tool_call)).generations[0].message
+
+    payload = model._get_request_payload([HumanMessage("Look up invoice 7."), message])
+    assert "extra_content" not in payload["messages"][1]["tool_calls"][0]
+    assert recorded(message) == {"content": "", "tool_calls": message.tool_calls}
 
 
 def test_anthropic_takes_the_key_from_settings():
-    settings = Settings(llm_provider="anthropic", llm_model="claude-x", anthropic_api_key="k")
+    settings = Settings(llm_provider="anthropic", llm_model="model-x", anthropic_api_key="k")
     model = chat_model(settings)
-    assert model.model == "claude-x"
+    assert model.model == "model-x"
     assert model.anthropic_api_key.get_secret_value() == "k"
+
+
+def test_requests_per_minute_paces_the_live_model():
+    settings = Settings(
+        llm_provider="openai", llm_model="m", openai_api_key="k", llm_requests_per_minute=12
+    )
+    limiter = chat_model(settings).rate_limiter
+    assert limiter.requests_per_second == 0.2
+    assert limiter.max_bucket_size == 1
+    assert gemini_model().rate_limiter is None

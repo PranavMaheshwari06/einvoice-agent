@@ -1,0 +1,49 @@
+{
+ "case": "quantity_above_receipt",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1013
+     },
+     "id": "call_16234028877288647985",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_purchase_order",
+     "args": {
+      "po_number": "PO-2026-0117"
+     },
+     "id": "call_14105748059560242248",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "QUANTITY_ABOVE_RECEIPT goods receipt mismatch"
+     },
+     "id": "call_14775714095397487915",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Die Rechnung (RE-2026-0412) weist für Position 1 ('Toner schwarz') eine Menge von 6 Stück aus. Laut dem Wareneingang und der Bestellung PO-2026-0117 wurden jedoch nur 4 Stück geliefert. Gemäß den Rechnungsprüfungsvorschriften darf die abgerechnete Menge die empfangene Menge nicht überschreiten.\", \"citations\": [\"AP-goods-receipt\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nwir haben Ihre Rechnung RE-2026-0412 vom 14.09.2026 geprüft. Dabei ist aufgefallen, dass die berechnete Menge für 'Toner schwarz' (6 Stück) über der laut Wareneingang gelieferten Menge (4 Stück) liegt.\\n\\nBitte senden Sie uns eine korrigierte Rechnung über die tatsächlich gelieferte Menge von 4 Stück.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}

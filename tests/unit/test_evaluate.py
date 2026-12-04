@@ -211,7 +211,7 @@ def test_a_split_without_processed_invoices_is_refused(gold_dir, suggest, tmp_pa
 def test_recording_saves_each_live_reply_in_the_replay_format(gold_dir, suggest, tmp_path):
     directory = tmp_path / "no_scans"
     shutil.copytree(gold_dir, directory)
-    # Scans need tesseract, which a cloud session lacks; PDFs exercise the same recording path.
+    # Scans need tesseract; PDFs exercise the same recording path.
     records = [r for r in read_gold(gold_dir) if r["format"] != "scan"]
     (directory / "gold.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
     replay_dir = tmp_path / "replay"
@@ -243,3 +243,15 @@ def test_a_reply_that_is_not_json_is_passed_on_but_not_recorded(tmp_path):
         "pdf": "invoices/inv_00007.pdf",
         "content": {},
     }
+
+
+def test_a_reply_recorded_earlier_is_kept_without_asking_the_model(tmp_path):
+    # Lets a run that the provider's daily quota cut off resume where it stopped.
+    record = {"id": "inv_00007", "file": "invoices/inv_00007.pdf"}
+    recording(lambda _prompt: '{"number": "R-1"}', tmp_path, record)("first run")
+
+    def quota_exhausted(_prompt):
+        raise AssertionError("the model must not be asked again")
+
+    complete = recording(quota_exhausted, tmp_path, record)
+    assert json.loads(complete("second run")) == {"number": "R-1"}

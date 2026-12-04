@@ -1,0 +1,62 @@
+{
+ "case": "po_line_not_found",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1016
+     },
+     "id": "call_12618839666689769920",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_purchase_order",
+     "args": {
+      "po_number": "PO-2026-0117"
+     },
+     "id": "call_15822865361162295633",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "PO_LINE_NOT_FOUND missing purchase order line reference mismatch"
+     },
+     "id": "call_14229876929971069142",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "request correction vendor invoice order line mismatch"
+     },
+     "id": "call_11744460586974504793",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Die Rechnung enthält die Position 'Druckerpapier A4', während die dazugehörige Bestellung PO-2026-0117 die Position 'Toner schwarz' enthält (AP-purchase-order-matching). Die Artikelbezeichnung auf der Rechnung stimmt nicht mit der Bestellung überein.\", \"citations\": [\"AP-purchase-order-matching\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nauf unserer Bestellung PO-2026-0117 sind Toner schwarz bestellt, auf Ihrer Rechnung RE-2026-0412 wird jedoch Druckerpapier A4 berechnet. Bitte senden Sie uns eine korrigierte Rechnung mit den korrekten Artikelbezeichnungen.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}

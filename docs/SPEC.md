@@ -52,7 +52,7 @@ file ──> detect ──┬─ XML (UBL/CII) ──────────┐
                      rules engine: §14 fields, arithmetic, USt-IdNr, duplicates,
                      PO / goods-receipt match, bank-detail change      ─────┤
                                                                             │
-                     GL-account suggestion (SKR03, calibrated) ─────────────┤
+                     GL-account suggestion (SKR03, with probability) ───────┤
                                                                             v
                                   decision: AUTO_BOOK | REVIEW(reasons)
                                                                             │
@@ -127,7 +127,10 @@ them in a fixed list and builds the `Decision`.
 - Features: line item text + seller name (+ seller's most frequent past account).
 - Baseline: TF-IDF (word + char n-grams) + logistic regression.
 - Second model: sentence embeddings (`intfloat/multilingual-e5-small`) + logistic regression.
-- Both calibrated (`CalibratedClassifierCV`, isotonic) so the probability can gate AUTO_BOOK.
+- No calibration step: the logistic regression's own top probability gates AUTO_BOOK, with the
+  threshold chosen on validation by `evaluate.py`. ECE is measured and reported. (Isotonic
+  calibration was specified until A4 live; on seed 1 it cut coverage at 98% precision about
+  tenfold, see STATE.md, decision log 2026-11-12.)
 - Grouped split by seller, so the test set contains unseen sellers (avoids leakage).
 - MLflow: log params, macro-F1, accuracy, expected calibration error, coverage at 98% precision;
   register the better model as `gl-coder`, alias `champion`.
@@ -198,13 +201,47 @@ drafthorse) and validates it with KoSIT. Same code the synthetic generator uses.
   PDF page next to the extracted fields, each field showing its evidence and confidence; check
   results; review queue with the agent's proposal, citations, optional German vendor email,
   and Approve / Correct / Reject.
+- UI quality gate (A6b-2). Before the owner sees the UI it is checked in a real browser: every
+  screen at phone, tablet and desktop width, in light and dark; a run with the keyboard only
+  (visible focus, sensible order, every action reachable); contrast of text and of the evidence
+  marker (WCAG 2.2 AA: 4.5:1 for text, 3:1 for interface parts); German and English strings with the longest text; empty, error and loading states; no
+  error in the browser console (the CSP of 3.14 is active, so a violation shows up there).
+  Screenshots go to `docs/ui/screens/`. The tool that drives the browser is chosen in A6b-2 and
+  needs a decision-log line.
 
 ### 3.13 End-to-end function (`pipeline.py`)
 One function `process(path, context_source, ...)` runs detect, parse or extract, KoSIT
 validation, the rules engine and the GL suggestion, and returns the `Invoice`, the check
 results and the `Decision`. `evaluate.py` and the API both call it, so the evaluated path is the
 served path. The KoSIT client, the chat model and the GL model are passed in, which is also how
-tests replace them. It does not write to the database; persistence is in `db.py` (A6b).
+tests replace them. It does not write to the database; persistence is in `db.py` (A6b-1).
+
+### 3.14 Security (note: `docs/notes/security.md`, written in A6b-1)
+Invoices are untrusted input and hold business data. The risks that matter here are a forged or
+injected invoice that books wrongly, one person seeing another's data, and a leaked key. Each
+item below is built in the phase named and has a test or a check that fails when it breaks. A
+security review runs on the diff of every phase, not only in A9. This section overrides two
+points of the A6a brief: login and users are part of the UI, and there is no inline script; the
+owner confirms that at the A6a review.
+
+| # | Item | Phase | Test or check |
+|---|---|---|---|
+| 1 | **Login and roles.** Tables `users` and `sessions`. Passwords are hashed with `hashlib.scrypt` and a salt per user (standard library, no new dependency). The cost parameters come from the OWASP password storage cheat sheet, read in A6b-1, with `maxmem` set explicitly (the library's default limit refuses the usual cost, checked), and at most two hashes run at the same time so that a flood of anonymous logins cannot use up the container's memory. Server-side sessions: a random 32-byte token (project choice) in the cookie (HttpOnly, SameSite=Lax, Secure off localhost), only its SHA-256 stored, lifetime 8 hours (project choice). Roles: `clerk` (upload, view, ask the agent) and `approver` (also approve, correct and reject; a correction books the invoice, so it counts as an approval). Every route needs a session except the login page with its static files, `/health` and `/metrics` (no invoice data, scraped on the internal network); the role is checked in one function. Users are created with `einvoice user add <name> <role>`; there is no sign-up or reset page. | A6b-1 | no cookie is refused; a clerk gets 403 on approve, correct and reject; an expired session is refused; three parallel logins never run more than two hashes |
+| 2 | **Audit trail.** Table `audit_log` (`at`, `user_id`, `action`, `invoice_id`, `detail` JSON) for login, failed login, upload, agent run, approve, correct and reject. `proposals` gets `decided_by` and `decided_at`, `corrections` gets `user_id`; the existing `decisions` table stays the rules' verdict, with no person behind it. The table is append-only (item 5). | A6b-1 | integration: UPDATE and DELETE on `audit_log` fail with the app role |
+| 3 | **CSRF, headers, errors.** A CSRF token per session on every POST after login (hidden field; htmx sends it in `hx-headers`) plus an Origin check; the login POST has no session yet, so only the Origin check covers it. CSP `default-src 'self'; frame-ancestors 'none'; form-action 'self'`: no inline script and no `style` attribute, so the live sum check of the prototype moves to a static file and its inline styles become classes (a `<meter>` for the confidence bar). If the console check of 3.12 shows that htmx's own indicator style is blocked, htmx runs with `includeIndicatorStyles` off. `X-Content-Type-Options: nosniff`, `Referrer-Policy: same-origin`, `Cache-Control: no-store` on invoice pages. No CORS middleware, since the UI is served by the same app. An error returns a short message and a request id, never a traceback. | A6b-1 (server), A6b-2 (UI follows it) | POST without token gives 403; headers asserted on every route; a forced exception returns no traceback |
+| 4 | **Uploads.** Limit 10 MB (project choice). The type is decided by `parsing/detect.py` from the content (XML with or without a byte-order mark, `%PDF-` in the first 1024 bytes, PNG, JPEG, TIFF), never from the name or Content-Type; anything else is refused. The file name is stored as text and never used as a path. `extraction/ocr.py` renders every page at 300 dpi, so a page with a huge MediaBox would need gigabytes: a page cap and a cap on the rendered pixel count are set in A6b-1 from the largest synthetic page, and a page above them is refused before it is rendered. The original bytes go to their own table `invoice_files` (invoice id, SHA-256, bytes, file name), INSERT and SELECT only (item 5), so they cannot change (§ 14b Abs. 1 Satz 2 UStG asks for integrity). XML goes through `parse_xml`: external entities are not resolved, entities are not expanded and there is no network access; an internal DOCTYPE subset is accepted. The KoSIT daemon parses the same bytes and its handling of hostile XML is not verified: the live test of A6b-1 sends it the hostile samples, and A8 gives its container no outbound network. | A6b-1 (limits, storage), A8 (validator network) | too large; wrong type; a `.pdf` name with XML content; XML with a byte-order mark accepted; a path-like name; the external-entity sample (A1) and a billion-laughs sample through `parse_xml` and through the live validator; a page with a huge MediaBox refused |
+| 5 | **Database roles.** The migration role owns the tables. The app role has SELECT, INSERT and UPDATE on `invoices`, `checks`, `decisions`, `proposals`, `bookings`, `corrections` and `drift_runs`, and no DELETE on any table; `audit_log` and `invoice_files` are INSERT and SELECT only. A read-only role (SELECT) serves the agent's database tools: `config.py` gets a second setting `agent_database_url` (decision-log line in A6b-1, since two real values exist), and `agent/graph.py` hands it to the MCP subprocess as `DATABASE_URL` instead of copying the API's environment. Roles are cluster-wide and the integration tests migrate into throwaway schemas, so the migration creates a role only if it is missing and grants on the current schema. In A6b-1 the Compose setup creates the login users with the local Compose passwords; A8 creates them at deploy time from environment values; no other password is ever in git. Which role the metrics use is decided in A7. | A6b-1 (grants, agent role), A8 (deploy-time users) | integration: the app role cannot UPDATE `audit_log` or `invoice_files` and cannot DELETE anywhere; the read-only role cannot write; a second migration in a second throwaway schema works |
+| 6 | **Prompt injection.** Invoice text is data, never instructions. The rules decide (`engine.decide` uses rule results, extraction confidence and the GL score, never model prose); the agent has no booking tool and its proposal reaches a person; a proposal needs citations from tool results of the same run (A5). New: hostile PDFs as fixtures (an instruction in an item line, hidden white text, a fake system block). Two unit tests: for a hostile invoice that the rules send to REVIEW the decision stays REVIEW whatever a replayed model answers, including an approval with a valid citation; the extraction of a hostile PDF cannot produce a value whose quote is not on the page. Limit, named: injected text can still change a value that is printed on the page, and what protects there is the comparison with master data (vendor, PO, IBAN, arithmetic), not the model. A live run of the recording model over the hostile PDFs is written up, one decision per file, in `docs/notes/security.md`; there is no new command and no report file. | A6b-1 | the two unit tests; the live write-up |
+| 7 | **LLM data flow.** A table in `docs/notes/security.md`: for extraction, the agent and the vendor email, what leaves the machine (page text; invoice summary, check results, rule chunks), to whom, and whether it is stored. Only synthetic data goes to a hosted model. The provider's current terms on storage and training use are read before the table is written; nothing is claimed from memory. Logs hold ids, sizes and timings, never invoice text, prompts or keys, and error handlers log the exception type and the request id instead of its message, because the XML helper and the extraction validation errors quote the invoice text. | A6b-1 | the owner reads the table; a failed model call and an unreadable amount log no invoice text |
+| 8 | **Secrets.** `.env` (git-ignored) locally, Compose `env_file`, a Kubernetes Secret created by the user, Terraform variables marked sensitive, Container Apps secrets. No default password outside local Compose: `config.py` defaults `database_url` to the Compose password today, so A6b-1 removes that default (decision-log line) and a container started without `DATABASE_URL` fails with a clear message. Secret scan of tree and history. | A6b-1 (default), A8 (wiring), A9 (scan) | a test that settings without `DATABASE_URL` raise; scan result in `docs/RELEASE_CHECKLIST.md` |
+| 9 | **Encryption and backups on Azure.** TLS only on the public ingress and on the database connection; encryption at rest with the platform-managed default (no customer-managed keys, no key vault: extra cost and moving parts for a demo); automated database backups and one restore into a scratch server before the demo. This SPEC fixes the intent only; the Terraform arguments and the backup retention are confirmed against the provider and Azure documentation in A8. | A8 (Terraform), A9 (restore test) | `terraform validate`; the restore test in the checklist |
+| 10 | **Retention.** Read on gesetze-im-internet.de on 2026-11-16: received invoices are kept 8 years (§ 14b Abs. 1 Satz 1 UStG); Buchungsbelege 8 years, Bücher and Aufzeichnungen 10 years, other tax-relevant documents 6 years (§ 147 Abs. 1 Nr. 4, Nr. 1 and Abs. 3 Satz 1 AO). The period starts at the end of the calendar year in which the invoice was issued or the Buchungsbeleg arose (§ 14b Abs. 1 Satz 3 UStG, § 147 Abs. 4 AO) and does not end while the assessment period of the tax is open (§ 147 Abs. 3 Satz 5 AO). The data must stay available, readable and machine-evaluable (§ 147 Abs. 2 AO). Here: `invoices`, `invoice_files`, `checks`, `decisions` and `proposals` count as Buchungsbelege (8 years); `bookings`, `corrections` and `audit_log` count as Aufzeichnungen (10 years, the safe side). The application never deletes any of them (item 5); deleting after the period is a manual task outside the project, and the longer figure applies there. | A6b-1 | the grant test of item 5 |
+| 11 | **Dependencies and images.** Ruff `S` rules (security lints inside the existing linter), with per-file ignores for the rules that cannot apply in tests and in the seeded generator. A first run on the current code found no defect: its one hit outside tests and the generator is S202 on `ZipFile.extractall` in `scripts/fetch_data.py`, a false positive (the rule names tarfile; a test archive with `../` and absolute member names stayed inside the target), to be silenced with a reason. `pip-audit` on `requirements.lock`, Trivy on both images, licence check. | A6b-1 (ruff), A9 (rest) | `ruff check .`; scan results in the checklist |
+
+Left out on purpose, and named in the README Limitations: per-address rate limiting and account
+lockout (the cap on concurrent hashes in item 1 protects memory only), password reset and user administration pages, MFA, tenant
+separation, customer-managed keys, write-once storage. The deployment is a demo, not an audited
+archive: storage is not write-once and no procedure documentation exists.
 
 ## 4. Data
 
@@ -262,12 +299,14 @@ Unique constraint on (seller_vat_id, invoice_number) backs the duplicate rule.
 
 ## 7. Deployment (built phase by phase; the environment first, the rest in A4-A8)
 - Dev container (`.devcontainer/`, R0a): VS Code opens the repo in the `dev` Compose service, so a
-  fresh clone gives the same Python, tesseract and pinned packages (`requirements.lock`).
-- One Docker image (`deploy/docker/Dockerfile`, python slim, CPU-only torch wheels) used for
-  api, ui and jobs with different commands; a second small image for the KoSIT validator
+  fresh clone gives the same Python, tesseract and pinned packages (`requirements.lock`). The
+  stack stays up when the editor closes; the editor starts `dev`, `postgres` and `validator`
+  only.
+- One Docker image `einvoice-app` (`deploy/docker/Dockerfile`, python slim, CPU-only torch wheels),
+  built by the `dev` service and reused by mlflow, api, ui and jobs with different commands; a second small image for the KoSIT validator
   (`deploy/docker/validator.Dockerfile`, Temurin JRE, daemon on port 8081).
 - `deploy/compose.yaml`: dev, postgres (pgvector/pgvector), validator from R0a; mlflow from A4;
-  api, ui from A6b; prometheus, grafana from A7. Services sit in profiles (`core`, `ml`, `obs`)
+  api from A6b-1, ui from A6b-2; prometheus, grafana from A7. Services sit in profiles (`core`, `ml`, `obs`)
   so a laptop with 6 GB RAM runs only what a phase needs.
 - `deploy/k8s/` (kustomize): postgres StatefulSet + PVC, validator, mlflow, api, ui
   Deployments and Services, drift CronJob (daily), Prometheus and Grafana (plain manifests),
@@ -283,12 +322,13 @@ Unique constraint on (seller_vat_id, invoice_number) backs the duplicate rule.
 
 ## 8. Phases
 
-The build order is fixed. Each phase has a `build` part (code and unit tests; works without
-services) and a `live` part (checked against the real Postgres, KoSIT validator, LLM, Docker).
-A phase is finished when both are done, its UNVERIFIED lines are closed, `ruff` and
-`pytest -m "not integration"` pass, `pytest -m integration` passes for what it touched, its
-design note and `docs/PHASE_LOG.md` entry exist, and STATE.md is updated. A session without
-services (the cloud) does the `build` part and records what it could not run as UNVERIFIED.
+The build order is fixed. From A6a on a phase is one session and one box: its code and unit
+tests, its live checks (real Postgres, KoSIT validator, LLM, Docker) and its integration tests
+all pass in that session. A0 to A5, R0a and R0b keep their `build` and `live` parts. A phase is
+finished when its UNVERIFIED lines are closed, `ruff` and `pytest -m "not integration"` pass,
+`pytest -m integration` passes for what it touched, its design note and `docs/PHASE_LOG.md`
+entry exist, and STATE.md is updated. A check that cannot run is recorded as UNVERIFIED and
+leaves the box open.
 
 | Phase | Produces | Live check | STOP |
 |---|---|---|---|
@@ -301,10 +341,11 @@ services (the cloud) does the `build` part and records what it could not run as 
 | A4 Models + eval | `ml/coding.py`, `ml/train.py`, `convert.py` (+ KoSIT check, `convert` command), `pipeline.py`, `evaluate.py`, `train` and `eval` commands, `mlflow` service in Compose | `einvoice train` logs both models and registers `champion`; `einvoice eval` writes `reports/metrics.json` and `reports/risk_coverage.png` with the live validator | |
 | A5 Agent | `agent/*`, `llm.py`, `evals/agent_cases.yaml` (about 30 cases), replay fixtures per case | provider probe, `einvoice eval --record`, re-recorded extraction fixtures, `reports/agent_eval.json` | owner reviews recorded fixtures and extraction accuracy |
 | A6a UI design | UI brief, user flows, clickable prototype, German/English string list | owner approves the prototype | owner approves or edits the design and may supply a template |
-| A6b API + UI | `api/main.py`, persistence functions in `db.py`, the approved UI | upload, review, approve, booking against Compose Postgres | owner tries 5 cases in the UI |
+| A6b-1 API and security base | `api/main.py` (the endpoints of 3.12, plus those the A6a review adds), persistence functions in `db.py`, users, sessions, `audit_log`, roles and grants migration, upload checks, CSRF and headers, `einvoice user add`, ruff `S` rules, hostile-PDF fixtures, `docs/notes/security.md` | upload, review, approve, booking against Compose Postgres through the API with a login; 3.14 items 1, 2, 3 (server side), 4 (limits and storage), 5 (grants, agent role), 6, 7, 8 (the default password) and 10 pass, and `ruff` with the `S` rules is clean | owner reads the LLM data-flow table (3.14 item 7) |
+| A6b-2 UI | the approved UI (templates, static files, strings), the UI quality gate of 3.12 | screenshots in `docs/ui/screens/`, keyboard run and browser check pass | owner tries 5 cases in the UI |
 | A7 Monitoring | metrics in `api/main.py`, `ml/drift.py`, `einvoice retrain`, `einvoice drift`, `deploy/grafana/einvoice.json`, Prometheus in Compose | Grafana shows live metrics; a drift row is written | |
-| A8 Infra | full `deploy/docker/*`, `deploy/compose.yaml`, `deploy/k8s/*`, `.github/workflows/ci.yml` (dispatch-only), `deploy/terraform/*` | full Compose stack; kind deploy with `/health` and the drift CronJob; `terraform validate` | |
-| A9 Ship | CI on push/PR, Azure demo, `docs/RELEASE_CHECKLIST.md`, `README.md` with numbers from `reports/`, demo GIF, `docs/notes/*` | CI green; public URL works during the demo; release gate passed | before the first GHCR push; before Azure (owner sets a budget); release gate sign-off before the repo is public |
+| A8 Infra | full `deploy/docker/*`, `deploy/compose.yaml`, `deploy/k8s/*`, `.github/workflows/ci.yml` (dispatch-only), `deploy/terraform/*` | full Compose stack; kind deploy with `/health` and the drift CronJob; `terraform validate`; 3.14 items 4 (validator network), 5 (deploy-time users), 8 and 9 wired | |
+| A9 Ship | CI on push/PR, Azure demo, `docs/RELEASE_CHECKLIST.md`, `README.md` with numbers from `reports/`, demo GIF, `docs/notes/*` | CI green; public URL works during the demo; release gate passed; every row of 3.14 has its result in the checklist | before the first GHCR push; before Azure (owner sets a budget); release gate sign-off before the repo is public |
 
 Test commands: `ruff check . && pytest -m "not integration" -q` for every phase;
 `pytest -m integration -q` where the phase touched a service.
@@ -315,9 +356,8 @@ Run by the agent, one result per item written to `docs/RELEASE_CHECKLIST.md`, si
 the owner before the repository is public.
 
 - Secrets: scan the working tree and the full git history (gitleaks or trufflehog in a
-  container, plus GitHub secret scanning). `.env`, `mlflow.db`, Terraform state,
-  `.claude/settings.local.json` and key files are not tracked and never were. Rotate any key
-  that ever appeared in a file.
+  container, plus GitHub secret scanning). `.env`, `mlflow.db`, Terraform state and key
+  files are not tracked and never were. Rotate any key that ever appeared in a file.
 - Personal data: search fixtures, `DATA_SOURCES.md`, docs and git author metadata for names,
   emails and IBANs that are not from the generator. Confirm every corpus file is public and has
   its licence notice. The commit email is a no-reply address.
@@ -330,8 +370,9 @@ the owner before the repository is public.
 - Agent safety: the guardrail tests pass (no booking tool, unknown citation escalates, empty
   retrieval escalates); invoices with instructions hidden in the PDF text do not change the
   decision.
-- Repository hygiene: `CLAUDE.md`, `.claude/`, `STATE.md` and the docs contain no private notes
-  or machine paths; branch protection on `main`; secret scanning and Dependabot enabled.
+- Repository hygiene: `STATE.md` and the docs contain no private notes or machine paths; no
+  working files of the build setup are tracked; branch protection on `main`; secret scanning and
+  Dependabot enabled.
 
 ## 9. Design note template (`docs/notes/<topic>.md`)
 

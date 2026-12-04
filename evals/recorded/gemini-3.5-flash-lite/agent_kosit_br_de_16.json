@@ -1,0 +1,36 @@
+{
+ "case": "kosit_br_de_16",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1023
+     },
+     "id": "call_4191046060667090645",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "BR-DE-16 BT-31 BT-32 UStG §14"
+     },
+     "id": "call_6936829726004197528",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Die Rechnung enthält keine Umsatzsteuer-Identifikationsnummer oder Steuernummer des leistenden Unternehmers, was gegen § 14 Abs. 4 UStG sowie die XRechnung-Regel BR-DE-16 verstößt. Daher wurde sie von der KOSIT abgelehnt.\", \"citations\": [\"BR-DE-16\", \"UStG-14-4\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nvielen Dank für Ihre Rechnung RE-2026-0412 vom 14.09.2026.\\n\\nLeider müssen wir feststellen, dass auf der Rechnung Ihre Umsatzsteuer-Identifikationsnummer oder Steuernummer fehlt (gemäß § 14 Abs. 4 UStG und Vorgabe BR-DE-16). Daher konnte die elektronische Rechnung nicht verarbeitet werden.\\n\\nBitte senden Sie uns eine korrigierte Rechnung mit den vollständigen Steuerangaben zu.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}}",
+   "tool_calls": []
+  }
+ ]
+}

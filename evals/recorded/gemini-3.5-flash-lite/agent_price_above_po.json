@@ -1,0 +1,49 @@
+{
+ "case": "price_above_po",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1011
+     },
+     "id": "call_15311653487144967039",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_purchase_order",
+     "args": {
+      "po_number": "PO-2026-0117"
+     },
+     "id": "call_2681010072631499379",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "PRICE_OUTSIDE_TOLERANCE price difference tolerance PO invoice purchase order"
+     },
+     "id": "call_3901968341815780729",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Der Nettost\\u00fckpreis f\\u00fcr 'Toner schwarz' betr\\u0¤gt auf der Rechnung 112,00 \\u20ac, w\\u00e4hrend im zugeh\\u00f6rigen Auftrag PO-2026-0117 ein Preis von 105,00 \\u20ac vereinbart ist. Dies \\u00fcberschreitet die zul\\u00e4ssige Preisabweichung (AP-price-tolerance).\", \"citations\": [\"AP-price-tolerance\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nwir haben Ihre Rechnung RE-2026-0412 gepr\\u00fcft. Dabei ist aufgefallen, dass der berechnete St\\u00fckpreis f\\u00fcr die Position 'Toner schwarz' (112,00 \\u20ac netto) von dem im Auftrag PO-2026-0117 vereinbarten Preis (105,00 \\u20ac netto) abweicht und die zul\\u00e4ssige Toleranz \\u00fcberschreitet.\\n\\nBitte senden Sie uns eine korrigierte Rechnung oder kl\\u00e4ren Sie die Preisdifferenz mit unserem Einkauf.\\n\\nMit freund\\u00adlichen Gr\\u00fc\\u00dfen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}

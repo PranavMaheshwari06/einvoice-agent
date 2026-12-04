@@ -3,7 +3,7 @@
 One entry per finished step, newest last. Each entry says what happened in technical terms,
 what was verified, and what is still open. Written by the session that did the work.
 
-## A0 to A3 (2026-10-31, before the move to Claude Code)
+## A0 to A3 (2026-10-31, first build)
 
 Scaffold, core models/parsers/KoSIT client/rules, the synthetic data generator with the AP
 policy and SKR03 subset, and the extraction path (text, OCR, LLM extraction with a quote
@@ -12,15 +12,14 @@ things are listed as UNVERIFIED in `STATE.md`. The choices are in its decision l
 
 ## S1, instruction files (2026-11-02)
 
-Replaced the Copilot setup by Claude Code files: `CLAUDE.md` (conventions, working
-principles, session protocol), `.claude/commands/{build,check,verify}.md` and
-`.claude/settings.json`. SPEC section 8 now splits every phase into `build` and `live`, adds
+Replaced the old editor prompt files by one conventions file (working principles, session
+protocol) and three session commands. SPEC section 8 now splits every phase into `build` and `live`, adds
 R0a/R0b and A6a, and has the release gate; section 3.13 adds `pipeline.py`. `STATE.md` has
 the session table, branch names and the "Next session" block. `Settings` got the OpenAI and
 Anthropic key fields and the SQLite MLflow default (tested in `test_config.py`). Checked
-before the change: ruff clean, 162 passed, 2 skipped (OCR). Open: the R0b cloud fixes.
+before the change: ruff clean, 162 passed, 2 skipped (OCR). Open: the R0b fixes.
 
-## S1, R0b cloud fixes (2026-11-02)
+## S1, R0b fixes (2026-11-02)
 
 Added tests for `rules/legal.py` and for the `db migrate` and `db load` CLI handlers (the
 database connection is replaced by a fake; the handlers' printed summaries and arguments are
@@ -28,7 +27,7 @@ checked). Audit finding 7 turned out not to be a defect: the engine emits the co
 `LOW_EXTRACTION_CONFIDENCE` once and de-duplicates codes, so the reason list is complete. The
 count-only replay test stays because the parametrized test already validates each fixture.
 Result: ruff clean, 168 passed, 2 skipped (OCR). Live part of R0b (KoSIT, Postgres, tesseract)
-needs the laptop and is listed under UNVERIFIED. Next: S2, A4 build, Opus.
+needs the laptop and is listed under UNVERIFIED. Next: S2, A4 build.
 
 ## S2, A4 build (2026-11-02)
 
@@ -39,13 +38,13 @@ calibration on seller-grouped folds, ECE, coverage at 98 % precision, `suggest_a
 (threshold sweep, operating point on validation, test report, rule of three, plot),
 `convert.to_xrechnung` and the `train`, `eval` and `convert` commands. The rules engine got
 `decide`, so the sweep reuses stored check results instead of copying the GL gate, and
-extraction reasons now travel in `RuleContext`. A cloud run on seed 1 (2000 invoices, hashing
-stub instead of e5, KoSIT skipped) worked end to end: the rules sent every must-review
+extraction reasons now travel in `RuleContext`. A run on seed 1 (2000 invoices, hashing
+stub instead of e5, KoSIT skipped, no services) worked end to end: the rules sent every must-review
 invoice to review and every remaining wrong booking was a GL account. Two weak results are
 recorded in STATE.md: isotonic calibration did not beat the raw model on validation ECE and
 cut coverage at 98 % precision, and the test coverage at zero wrong bookings is low. Reports
 from that run stayed out of the repo because they come from a stub. Result: ruff clean, 211
-passed, 2 skipped (OCR). Next: S3, A5 build, Opus.
+passed, 2 skipped (OCR). Next: S3, A5 build.
 
 ## L1, R0a (2026-11-02)
 
@@ -77,12 +76,12 @@ the four read-only tools; reads in `db.py`), `agent/graph.py` (LangGraph agent a
 the MCP server lists exactly the four read-only tools in process and over stdio (a real
 subprocess), every guardrail escalates with its code, every kept citation in the 32 replayed
 cases came from a tool call of the same run, and the e5 retrieval prefixes match the authors'
-code. Not verified: no provider, Postgres, e5 model or UStG XML was reachable from the cloud, so
-the replay results only show that the pipeline works; six `[cloud-built]` lines are in STATE.md.
-`/simplify` and `/code-review` led to the k cap, `models.NotFound` instead of `LookupError` (a
+code. Not verified: no provider, Postgres, e5 model or UStG XML was reachable from the build machine, so
+the replay results only show that the pipeline works; six lines were left in the UNVERIFIED list.
+The simplify pass and the code review led to the k cap, `models.NotFound` instead of `LookupError` (a
 `KeyError` in a tool no longer looks like a lookup miss), the round cap and citation recall over
-citing cases only. Result: ruff clean, 334 passed, 2 skipped (OCR). Next: S4, A6a UI design,
-Opus; A5 live on the laptop.
+citing cases only. Result: ruff clean, 334 passed, 2 skipped (OCR). Next: S4, A6a UI design;
+A5 live on the laptop.
 
 ## S4, A6a UI design (2026-11-03)
 
@@ -101,3 +100,105 @@ endpoint for the inbox and no reject endpoint; also a page-image endpoint is nee
 any package code. `/simplify` removed an unused CSS rule (its review agents' reports were lost to
 a container restart, so the pass was repeated by hand); `/code-review` found nothing. Result:
 ruff clean, 334 passed, 2 skipped. Next: the owner's review (STOP), then S5, A6b build.
+
+## L1, R0b live (2026-11-03)
+
+Closed the R0b lines in the dev container against the live Postgres, KoSIT validator and
+tesseract. Verified live: the daemon answers 406 for a UBL without BuyerReference, and its real
+report replaces the hand-written fixture; a public XRechnung PDF (`XRECHNUNG_Einfach.pdf`)
+carries the `xrechnung.xml` attachment that `parse_zugferd` reads; `db migrate` and `db load`
+run twice without change, and the unique and check constraints reject a duplicate invoice and
+an unknown decision; the validator accepts every structured file of the generated sample (200
+invoices) except those with a problem it can see (`vat_sum_off`, `missing_vat_id`); OCR reads
+number and seller on all 13 scans of that sample, but not every amount (a digit was misread on
+inv_00187 of seed 1). Found and fixed: the UBL writer put `currencyID` on every element of a
+multi-step path, and the CII writer lacked BT-23. Three SKR03 numbers were wrong against DATEV's
+Standardkontenrahmen SKR 03 (Art.-Nr. 11174, valid 2026): 0650, 0670 and 4610 became 0420, 0480
+and 4600. `data/synth` was regenerated; the gold is identical after the rename and the training
+report is byte-identical (hashing stub, so an invariance check and not a measurement). The owner
+confirmed the §33 UStDV limit of 250 EUR; the 250.00 and 250.01 boundary is pinned, and the
+exclusion for §§ 3c, 6a and 13b UStG is not implemented and sits in the README Limitations. The
+generated ZUGFeRD PDFs fail PDF/A-3 (Mustang 2.26.0 with veraPDF, run in a container without
+network; the control passes); the owner accepted this as a limitation, the README Limitations
+names it, `generate.py` is unchanged and the open line moved to A9. `main` (A5) was merged
+into the branch. The simplify pass made `render.py` take its KoSIT constants from `convert.py` and
+let two tests reuse `read_structured` and `db.connect`. The code review raised nine points; one
+(this entry) was applied, the others were owner decisions or theoretical. Result: ruff clean,
+344 passed, 6 integration passed. Next: A4 live on `pranav/a4-live`, started from `main`.
+
+## L1, A4 live (2026-11-12)
+
+Added the `mlflow` service (Compose profile `ml`, same image as dev, SQLite and artifacts on a
+volume, localhost port, `--allowed-hosts` because MLflow 3.17 rejects unknown Host headers).
+`einvoice train` ran with the real e5 model and registered `gl-coder@champion` on it;
+`einvoice eval` loaded the champion from it and validated every structured invoice with the
+live KoSIT daemon; `einvoice convert` output is accepted by KoSIT, now pinned by an integration
+test. Leakage checks before writing numbers: no seller in two splits, thresholds chosen on
+validation only, worst errors read. With isotonic calibration as specified the pipeline booked
+4 % of the test invoices; a line-level comparison showed that isotonic cut TF-IDF coverage at
+98 % precision from 0.43 to 0.05 and that top-label isotonic on out-of-fold scores had the best
+ECE but only four score levels. The owner chose raw scores without calibration; `calibrate()`
+is removed and SPEC 3.6 changed. Result in `reports/metrics.json`: on test 66 of 334 structured
+invoices booked automatically, 0 wrong, 95 % upper bound on risk 0.045; the rules sent every
+must-review invoice to review, so the limit is the GL account of unseen sellers. PDFs and scans
+are not counted until A5 records extraction replies. The isotonic comparison numbers come from
+a throwaway script and are not in `reports/`. Registry: `gl-coder` v2 (raw scores) holds the
+`champion` alias; v1 (isotonic) stays as history. The simplify pass removed `E5Encoder.__deepcopy__`,
+which only let the calibration folds share one encoder, and the stale fold wording in the design
+note; its test keeps the one-encode-per-text assertion without the fold simulation.
+The code review found no correctness defect in the diff. Result: ruff clean, 344 passed, 7
+integration passed. Next: the docs-only SPEC hardening PR, then A5 live.
+
+## L1, A5 live, part 1 (2026-11-12)
+
+Indexed the rule texts with the real e5 model (55 chunks in pgvector) and set `MIN_SIMILARITY`
+to 0.82 from 8 invoice questions and 6 unrelated ones; a new integration test pins the cosine
+ranking in pgvector. The provider probe found that every Gemini 3 model refuses tool results
+unless the call's thought signature comes back, which langchain-openai drops; `llm.py` now keeps
+it, with a unit test on a raw Gemini response. Requests time out after 120 s and
+`LLM_REQUESTS_PER_MINUTE` paces them for the free tier. The probe also found that a live
+agent eval failed from its second case on, because each case ran in a new event loop; fixed with
+a test that failed before. Of the free models only gemini-3.5-flash-lite has a usable quota
+(15 per minute, 500 per day); gemini-3.5-flash allows 20 per day. Recorded agent run: 25 of 32
+cases passed against 7 for "escalate everything"; 3 answers were not valid JSON and escalated, 3
+approved invoices the cases expect to escalate, 1 asked the vendor instead of escalating. The
+recordings are kept in `evals/recorded/` until the owner decides how they relate to the
+hand-written replay tests. The extraction recording stopped twice: once on a DNS failure inside
+Docker while the host was out of memory, once at the daily quota after 197 of 254 invoices;
+`recording` now reuses saved replies so the rerun resumes. Result: ruff clean, unit tests pass,
+integration tests for rag and db pass. Next: finish `einvoice eval --record`, then the owner's
+review (STOP).
+
+## L1, A5 live, part 2 (2026-11-16)
+
+Finished `einvoice eval --record` from the 197 saved replies: 254 of 254 validation and test PDFs
+and scans now have a reply from gemini-3.5-flash-lite. `einvoice eval` in replay mode gives the
+same `reports/metrics.json` as the recording run. With PDFs and scans counted the test split has
+484 invoices; at the validation operating point (extraction 0.99, GL 0.90) 75 are booked, 0
+wrong, rule-of-three bound 0.04. Coverage on test fell from 0.198 to 0.155 because extracted
+documents also have to pass the quote check and the extraction confidence. A field-by-field
+comparison of the replies with the gold file (throwaway script) found number, dates and PO
+number right on all 254, and 11 misses in vendor id, VAT or gross, of which 7 are seeded
+problems the document itself shows, one is a known OCR digit and three are empty VAT totals.
+None of them is booked at the operating point. The agent recording and the extraction replies
+are the same model, so both share its limits; the invoices are synthetic, so the accuracy is an
+upper bound. Result: ruff clean, 349 passed. Next: the owner's A5 review (STOP).
+
+## SPEC hardening (2026-11-16)
+
+Docs only. SPEC 3.14 "Security" lists eleven items with the phase that builds each and the test
+that fails when it breaks: login and roles (scrypt from the standard library, server-side
+sessions), audit trail, CSRF and headers, uploads in Postgres, database roles, prompt injection,
+LLM data flow, secrets, Azure encryption and backups, retention, and dependency checks. The
+retention periods were read from § 147 AO and § 14b UStG on gesetze-im-internet.de, not taken
+from memory: 8 years for received invoices and Buchungsbelege, 10 for Bücher, counted from the
+end of the calendar year. Two checks on the current code: the XML parser already resolves no
+external entities and opens no network access (an external-entity test since A1; billion-laughs and
+DTD-subset tests come in A6b-1), and ruff's `S` rules find no defect (one
+false positive on `ZipFile.extractall`, confirmed with a zip that contains `../`). A6b is split
+into A6b-1 (API and security base) and A6b-2 (UI), and SPEC 3.12 gets a UI quality gate. Not
+verified: the Azure settings of item 9 and the provider's data-retention terms of item 7, which
+are read in A8 and A6b-1. A review of the draft by a reader with a fresh context found 19 points against
+the code; the main ones are applied (who may correct, a separate table for the originals, a read-only
+role for the agent, roles in throwaway test schemas, the scrypt memory limit) and listed in the STATE.md
+decision log. Result: docs only, ruff clean. Next: the owner's A5 review, then A6b-1.

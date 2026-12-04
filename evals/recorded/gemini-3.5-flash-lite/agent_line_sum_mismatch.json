@@ -1,0 +1,31 @@
+{
+ "case": "line_sum_mismatch",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1009
+     },
+     "id": "call_10826409142937126074",
+     "type": "tool_call"
+    },
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "LINE_SUM_MISMATCH"
+     },
+     "id": "call_10826409142937128649",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Die Rechnung (RE-2026-0412) weist einen Rechenfehler bei den Positionen auf: Die Summe der Positionen beträgt laut Rechnung 420,00 EUR (4 x 105,00 EUR), während als Nettobetrag (tax_exclusive_total) 440,00 EUR angegeben ist.\", \"citations\": [\"AP-automatic-booking\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nvielen Dank für Ihre Rechnung RE-2026-0412 vom 14.09.2026.\\n\\nBei der Prüfung ist uns aufgefallen, dass die Positionssumme (4 x Toner schwarz zu je 105,00 EUR = 420,00 EUR) nicht mit dem angegebenen Nettobetrag von 440,00 EUR übereinstimmt.\\n\\nBitte senden Sie uns eine korrigierte Rechnung zu.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}

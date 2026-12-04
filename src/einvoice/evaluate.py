@@ -90,7 +90,13 @@ def replay(replay_dir: Path, record: dict) -> Complete | None:
 
 
 def recording(live: Complete, replay_dir: Path, record: dict) -> Complete:
-    """Ask the live model and keep its last JSON reply in the format `replay` reads."""
+    """Ask the live model and keep its last JSON reply in the format `replay` reads.
+
+    A reply recorded earlier is reused, so a run cut off by the provider's daily quota resumes.
+    """
+    earlier = replay(replay_dir, record)
+    if earlier is not None:
+        return earlier
 
     def complete(prompt: str) -> str:
         reply = live(prompt)

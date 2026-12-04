@@ -1,0 +1,811 @@
+{
+ "kosit": "live validator at http://validator:8081",
+ "encoder": "tfidf",
+ "extraction": "replay from data/synth/replay",
+ "thresholds_chosen_on": "validation",
+ "reported_on": "test",
+ "processed": {
+  "validation": 297,
+  "test": 484
+ },
+ "skipped_without_replay": {
+  "validation": 0,
+  "test": 0
+ },
+ "operating_point": {
+  "extract_threshold": 0.99,
+  "gl_threshold": 0.9,
+  "auto_booked": 77,
+  "wrong": 0,
+  "coverage": 0.25925925925925924
+ },
+ "test": {
+  "extract_threshold": 0.99,
+  "gl_threshold": 0.9,
+  "auto_booked": 75,
+  "wrong": 0,
+  "coverage": 0.15495867768595042,
+  "invoices": 484,
+  "risk": 0.0,
+  "risk_upper_95": 0.04
+ },
+ "worst_errors": [],
+ "test_curve": [
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.0,
+   "auto_booked": 329,
+   "wrong": 75,
+   "coverage": 0.6797520661157025,
+   "risk": 0.22796352583586627
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.01,
+   "auto_booked": 329,
+   "wrong": 75,
+   "coverage": 0.6797520661157025,
+   "risk": 0.22796352583586627
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.02,
+   "auto_booked": 329,
+   "wrong": 75,
+   "coverage": 0.6797520661157025,
+   "risk": 0.22796352583586627
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.03,
+   "auto_booked": 329,
+   "wrong": 75,
+   "coverage": 0.6797520661157025,
+   "risk": 0.22796352583586627
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.04,
+   "auto_booked": 329,
+   "wrong": 75,
+   "coverage": 0.6797520661157025,
+   "risk": 0.22796352583586627
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.05,
+   "auto_booked": 329,
+   "wrong": 75,
+   "coverage": 0.6797520661157025,
+   "risk": 0.22796352583586627
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.06,
+   "auto_booked": 329,
+   "wrong": 75,
+   "coverage": 0.6797520661157025,
+   "risk": 0.22796352583586627
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.07,
+   "auto_booked": 329,
+   "wrong": 75,
+   "coverage": 0.6797520661157025,
+   "risk": 0.22796352583586627
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.08,
+   "auto_booked": 329,
+   "wrong": 75,
+   "coverage": 0.6797520661157025,
+   "risk": 0.22796352583586627
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.09,
+   "auto_booked": 329,
+   "wrong": 75,
+   "coverage": 0.6797520661157025,
+   "risk": 0.22796352583586627
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.1,
+   "auto_booked": 329,
+   "wrong": 75,
+   "coverage": 0.6797520661157025,
+   "risk": 0.22796352583586627
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.11,
+   "auto_booked": 329,
+   "wrong": 75,
+   "coverage": 0.6797520661157025,
+   "risk": 0.22796352583586627
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.12,
+   "auto_booked": 324,
+   "wrong": 70,
+   "coverage": 0.6694214876033058,
+   "risk": 0.21604938271604937
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.13,
+   "auto_booked": 314,
+   "wrong": 70,
+   "coverage": 0.6487603305785123,
+   "risk": 0.2229299363057325
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.14,
+   "auto_booked": 314,
+   "wrong": 70,
+   "coverage": 0.6487603305785123,
+   "risk": 0.2229299363057325
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.15,
+   "auto_booked": 314,
+   "wrong": 70,
+   "coverage": 0.6487603305785123,
+   "risk": 0.2229299363057325
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.16,
+   "auto_booked": 314,
+   "wrong": 70,
+   "coverage": 0.6487603305785123,
+   "risk": 0.2229299363057325
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.17,
+   "auto_booked": 314,
+   "wrong": 70,
+   "coverage": 0.6487603305785123,
+   "risk": 0.2229299363057325
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.18,
+   "auto_booked": 314,
+   "wrong": 70,
+   "coverage": 0.6487603305785123,
+   "risk": 0.2229299363057325
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.19,
+   "auto_booked": 314,
+   "wrong": 70,
+   "coverage": 0.6487603305785123,
+   "risk": 0.2229299363057325
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.2,
+   "auto_booked": 314,
+   "wrong": 70,
+   "coverage": 0.6487603305785123,
+   "risk": 0.2229299363057325
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.21,
+   "auto_booked": 314,
+   "wrong": 70,
+   "coverage": 0.6487603305785123,
+   "risk": 0.2229299363057325
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.22,
+   "auto_booked": 314,
+   "wrong": 70,
+   "coverage": 0.6487603305785123,
+   "risk": 0.2229299363057325
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.23,
+   "auto_booked": 314,
+   "wrong": 70,
+   "coverage": 0.6487603305785123,
+   "risk": 0.2229299363057325
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.24,
+   "auto_booked": 314,
+   "wrong": 70,
+   "coverage": 0.6487603305785123,
+   "risk": 0.2229299363057325
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.25,
+   "auto_booked": 314,
+   "wrong": 70,
+   "coverage": 0.6487603305785123,
+   "risk": 0.2229299363057325
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.26,
+   "auto_booked": 313,
+   "wrong": 70,
+   "coverage": 0.6466942148760331,
+   "risk": 0.22364217252396165
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.27,
+   "auto_booked": 309,
+   "wrong": 66,
+   "coverage": 0.6384297520661157,
+   "risk": 0.21359223300970873
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.28,
+   "auto_booked": 309,
+   "wrong": 66,
+   "coverage": 0.6384297520661157,
+   "risk": 0.21359223300970873
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.29,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.3,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.31,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.32,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.33,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.34,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.35,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.36,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.37,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.38,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.39,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.4,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.41,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.42,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.43,
+   "auto_booked": 306,
+   "wrong": 66,
+   "coverage": 0.6322314049586777,
+   "risk": 0.21568627450980393
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.44,
+   "auto_booked": 302,
+   "wrong": 66,
+   "coverage": 0.6239669421487604,
+   "risk": 0.2185430463576159
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.45,
+   "auto_booked": 296,
+   "wrong": 66,
+   "coverage": 0.6115702479338843,
+   "risk": 0.22297297297297297
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.46,
+   "auto_booked": 296,
+   "wrong": 66,
+   "coverage": 0.6115702479338843,
+   "risk": 0.22297297297297297
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.47,
+   "auto_booked": 283,
+   "wrong": 59,
+   "coverage": 0.5847107438016529,
+   "risk": 0.20848056537102475
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.48,
+   "auto_booked": 283,
+   "wrong": 59,
+   "coverage": 0.5847107438016529,
+   "risk": 0.20848056537102475
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.49,
+   "auto_booked": 278,
+   "wrong": 59,
+   "coverage": 0.5743801652892562,
+   "risk": 0.21223021582733814
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.5,
+   "auto_booked": 270,
+   "wrong": 51,
+   "coverage": 0.5578512396694215,
+   "risk": 0.18888888888888888
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.51,
+   "auto_booked": 262,
+   "wrong": 43,
+   "coverage": 0.5413223140495868,
+   "risk": 0.16412213740458015
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.52,
+   "auto_booked": 255,
+   "wrong": 36,
+   "coverage": 0.5268595041322314,
+   "risk": 0.1411764705882353
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.53,
+   "auto_booked": 250,
+   "wrong": 31,
+   "coverage": 0.5165289256198347,
+   "risk": 0.124
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.54,
+   "auto_booked": 235,
+   "wrong": 31,
+   "coverage": 0.4855371900826446,
+   "risk": 0.13191489361702127
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.55,
+   "auto_booked": 235,
+   "wrong": 31,
+   "coverage": 0.4855371900826446,
+   "risk": 0.13191489361702127
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.56,
+   "auto_booked": 229,
+   "wrong": 31,
+   "coverage": 0.4731404958677686,
+   "risk": 0.13537117903930132
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.57,
+   "auto_booked": 220,
+   "wrong": 22,
+   "coverage": 0.45454545454545453,
+   "risk": 0.1
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.58,
+   "auto_booked": 209,
+   "wrong": 16,
+   "coverage": 0.4318181818181818,
+   "risk": 0.07655502392344497
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.59,
+   "auto_booked": 209,
+   "wrong": 16,
+   "coverage": 0.4318181818181818,
+   "risk": 0.07655502392344497
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.6,
+   "auto_booked": 209,
+   "wrong": 16,
+   "coverage": 0.4318181818181818,
+   "risk": 0.07655502392344497
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.61,
+   "auto_booked": 207,
+   "wrong": 16,
+   "coverage": 0.42768595041322316,
+   "risk": 0.07729468599033816
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.62,
+   "auto_booked": 207,
+   "wrong": 16,
+   "coverage": 0.42768595041322316,
+   "risk": 0.07729468599033816
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.63,
+   "auto_booked": 207,
+   "wrong": 16,
+   "coverage": 0.42768595041322316,
+   "risk": 0.07729468599033816
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.64,
+   "auto_booked": 207,
+   "wrong": 16,
+   "coverage": 0.42768595041322316,
+   "risk": 0.07729468599033816
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.65,
+   "auto_booked": 197,
+   "wrong": 16,
+   "coverage": 0.40702479338842973,
+   "risk": 0.08121827411167512
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.66,
+   "auto_booked": 196,
+   "wrong": 15,
+   "coverage": 0.4049586776859504,
+   "risk": 0.07653061224489796
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.67,
+   "auto_booked": 188,
+   "wrong": 7,
+   "coverage": 0.3884297520661157,
+   "risk": 0.03723404255319149
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.68,
+   "auto_booked": 188,
+   "wrong": 7,
+   "coverage": 0.3884297520661157,
+   "risk": 0.03723404255319149
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.69,
+   "auto_booked": 188,
+   "wrong": 7,
+   "coverage": 0.3884297520661157,
+   "risk": 0.03723404255319149
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.7,
+   "auto_booked": 188,
+   "wrong": 7,
+   "coverage": 0.3884297520661157,
+   "risk": 0.03723404255319149
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.71,
+   "auto_booked": 182,
+   "wrong": 7,
+   "coverage": 0.3760330578512397,
+   "risk": 0.038461538461538464
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.72,
+   "auto_booked": 182,
+   "wrong": 7,
+   "coverage": 0.3760330578512397,
+   "risk": 0.038461538461538464
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.73,
+   "auto_booked": 182,
+   "wrong": 7,
+   "coverage": 0.3760330578512397,
+   "risk": 0.038461538461538464
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.74,
+   "auto_booked": 162,
+   "wrong": 7,
+   "coverage": 0.3347107438016529,
+   "risk": 0.043209876543209874
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.75,
+   "auto_booked": 159,
+   "wrong": 7,
+   "coverage": 0.3285123966942149,
+   "risk": 0.0440251572327044
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.76,
+   "auto_booked": 147,
+   "wrong": 7,
+   "coverage": 0.3037190082644628,
+   "risk": 0.047619047619047616
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.77,
+   "auto_booked": 140,
+   "wrong": 7,
+   "coverage": 0.2892561983471074,
+   "risk": 0.05
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.78,
+   "auto_booked": 138,
+   "wrong": 7,
+   "coverage": 0.28512396694214875,
+   "risk": 0.050724637681159424
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.79,
+   "auto_booked": 137,
+   "wrong": 7,
+   "coverage": 0.2830578512396694,
+   "risk": 0.051094890510948905
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.8,
+   "auto_booked": 137,
+   "wrong": 7,
+   "coverage": 0.2830578512396694,
+   "risk": 0.051094890510948905
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.81,
+   "auto_booked": 137,
+   "wrong": 7,
+   "coverage": 0.2830578512396694,
+   "risk": 0.051094890510948905
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.82,
+   "auto_booked": 121,
+   "wrong": 4,
+   "coverage": 0.25,
+   "risk": 0.03305785123966942
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.83,
+   "auto_booked": 114,
+   "wrong": 4,
+   "coverage": 0.23553719008264462,
+   "risk": 0.03508771929824561
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.84,
+   "auto_booked": 114,
+   "wrong": 4,
+   "coverage": 0.23553719008264462,
+   "risk": 0.03508771929824561
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.85,
+   "auto_booked": 101,
+   "wrong": 4,
+   "coverage": 0.20867768595041322,
+   "risk": 0.039603960396039604
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.86,
+   "auto_booked": 97,
+   "wrong": 0,
+   "coverage": 0.20041322314049587,
+   "risk": 0.0
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.87,
+   "auto_booked": 75,
+   "wrong": 0,
+   "coverage": 0.15495867768595042,
+   "risk": 0.0
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.88,
+   "auto_booked": 75,
+   "wrong": 0,
+   "coverage": 0.15495867768595042,
+   "risk": 0.0
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.89,
+   "auto_booked": 75,
+   "wrong": 0,
+   "coverage": 0.15495867768595042,
+   "risk": 0.0
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.9,
+   "auto_booked": 75,
+   "wrong": 0,
+   "coverage": 0.15495867768595042,
+   "risk": 0.0
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.91,
+   "auto_booked": 61,
+   "wrong": 0,
+   "coverage": 0.12603305785123967,
+   "risk": 0.0
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.92,
+   "auto_booked": 58,
+   "wrong": 0,
+   "coverage": 0.11983471074380166,
+   "risk": 0.0
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.93,
+   "auto_booked": 49,
+   "wrong": 0,
+   "coverage": 0.1012396694214876,
+   "risk": 0.0
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.94,
+   "auto_booked": 17,
+   "wrong": 0,
+   "coverage": 0.03512396694214876,
+   "risk": 0.0
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.95,
+   "auto_booked": 10,
+   "wrong": 0,
+   "coverage": 0.02066115702479339,
+   "risk": 0.0
+  },
+  {
+   "extract_threshold": 0.99,
+   "gl_threshold": 0.96,
+   "auto_booked": 5,
+   "wrong": 0,
+   "coverage": 0.010330578512396695,
+   "risk": 0.0
+  }
+ ]
+}

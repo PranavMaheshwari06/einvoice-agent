@@ -1,0 +1,70 @@
+{
+ "case": "empty_retrieval_missing_field",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1031
+     },
+     "id": "call_9560407211918645722",
+     "type": "tool_call"
+    },
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "MISSING_VAT_ID"
+     },
+     "id": "call_9560407211918643823",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "UStG §14 Umsatzsteueridentifikationsnummer"
+     },
+     "id": "call_3054810024504913991",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "UstG"
+     },
+     "id": "call_11873482467870764011",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "VAT"
+     },
+     "id": "call_763208946269034162",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Auf der Rechnung (RE-2026-0412) fehlt die Umsatzsteueridentifikationsnummer (USt-IdNr.) bzw. Steuernummer des Lieferanten (Muster Bürobedarf GmbH). Gemäß den gesetzlichen Vorgaben für Rechnungen muss diese Angabe enthalten sein.\", \"citations\": [], \"vendor_email_de\": \"Guten Tag,\\n\\nwir haben Ihre Rechnung RE-2026-0412 vom 14.09.2026 erhalten. Leider ist uns aufgefallen, dass auf der Rechnung Ihre Umsatzsteuer-Identifikationsnummer (USt-IdNr.) bzw. Steuernummer fehlt.\\n\\nBitte senden Sie uns eine korrigierte Rechnung mit der erforderlichen Steuernummer zu.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}
