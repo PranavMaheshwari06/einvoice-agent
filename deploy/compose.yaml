@@ -15,6 +15,8 @@ services:
     volumes:
       - ..:/workspace
       - hf-cache:/home/dev/.cache/huggingface
+      # The gh login token stays in this volume, out of the repository and across rebuilds.
+      - gh-config:/home/dev/.config/gh
     environment:
       DATABASE_URL: postgresql://einvoice:einvoice@postgres:5432/einvoice
       VALIDATOR_URL: http://validator:8081
@@ -80,4 +82,5 @@ services:
 volumes:
   pgdata:
   hf-cache:
+  gh-config:
   mlflow-data:
