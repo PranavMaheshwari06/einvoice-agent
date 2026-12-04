@@ -111,6 +111,22 @@ script). Marking evidence is client-side only.
 6. Template: if you have a layout or template you want instead, A6b uses it with the same
    screens and strings.
 
+## Owner's answers (2026-12-04)
+
+1. FastAPI + Jinja2 + HTMX, approved. The owner asked for a UI with motion; it comes from CSS
+   transitions, the View Transitions API and htmx swap classes in static files (SPEC 3.14 allows
+   no inline script or style). React was considered and not taken: it adds a Node build, an npm
+   supply chain outside the A9 scans, a JSON API with token CSRF and more code to defend.
+2. All three endpoints are added in A6b-1; SPEC 3.12 is updated then.
+3. As recommended: try word positions in A6b-2, show the quote beside the page where none is found.
+4. As recommended: English explanation, German vendor email.
+5. As recommended: a `corrections` row with `field = 'iban_confirmed'`. With a changed IBAN the
+   assistant drafts no vendor email (SPEC 3.7), so the person confirms by a known channel.
+6. No template; the prototype is the design.
+
+SPEC 3.14 overrides the brief on login and users (part of the UI) and inline script (none);
+confirmed by the owner.
+
 ## Not in this UI
 
 Login and users, editing vendor master data, sending email, monitoring (Grafana, A7) and
