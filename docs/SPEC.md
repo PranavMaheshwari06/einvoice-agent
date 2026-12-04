@@ -153,6 +153,11 @@ them in a fixed list and builds the `Decision`.
   this run; an explanation without citations, or with an unknown citation, becomes
   `escalate` with reason `UNSUPPORTED_EXPLANATION`. If `search_rules` returned nothing,
   action is `escalate` (`INSUFFICIENT_EVIDENCE`). No legal advice beyond the cited text.
+  The action is checked against the review reasons (`UNVERIFIABLE_ACTION`, escalate, the
+  citations stay): `approve_booking` is refused for `NOT_VALIDATED`, `EVIDENCE_NOT_FOUND` and
+  `LOW_EXTRACTION_CONFIDENCE`, which only the document or the validator can clear; with
+  `BANK_DETAILS_CHANGED` only `reject` or `escalate` stand and no vendor email is drafted, since
+  the AP policy asks for a known channel, not the invoice's sender. Added after the A5 live run.
 - In the app the agent connects to the MCP server via `langchain-mcp-adapters` (stdio). In
   unit tests the same tool functions are bound directly (no transport).
 

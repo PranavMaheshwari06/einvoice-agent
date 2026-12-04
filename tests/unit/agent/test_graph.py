@@ -45,6 +45,63 @@ def searched(*replies: AIMessage) -> list[AIMessage]:
     ]
 
 
+def searched_case(case_id: str, *replies: AIMessage) -> list[AIMessage]:
+    """get_invoice and search_rules for the given case, then the given replies."""
+    return [
+        call("get_invoice", {"invoice_id": CASES[case_id]["invoice_id"]}, "c1"),
+        call("search_rules", {"query": "Prüfung"}, "c2"),
+        *replies,
+    ]
+
+
+@pytest.mark.parametrize(
+    "case_id", ["low_extraction_confidence", "evidence_not_found", "not_validated"]
+)
+def test_an_approval_of_what_only_the_document_shows_escalates(case_id):
+    reply = answer(
+        action="approve_booking",
+        explanation="Ein Abgleich zeigt volle Übereinstimmung.",
+        citations=["AP-automatic-booking"],
+    )
+    proposal, _ = run_case(case_id, searched_case(case_id, reply))
+    assert proposal.action == "escalate"
+    assert proposal.reasons == ["UNVERIFIABLE_ACTION"]
+    assert "Abgleich" not in proposal.explanation
+    assert proposal.citations == ["AP-automatic-booking"]
+
+
+def test_an_approval_for_a_reason_the_tools_can_clear_stands():
+    reply = answer(action="approve_booking", citations=["AP-automatic-booking"])
+    proposal, _ = run_case("low_gl_confidence", searched_case("low_gl_confidence", reply))
+    assert proposal.action == "approve_booking"
+    assert proposal.reasons == []
+
+
+def test_a_changed_iban_is_never_confirmed_with_the_sender():
+    reply = answer(
+        action="request_correction",
+        citations=["AP-bank-details"],
+        vendor_email_de="Bitte bestätigen Sie Ihre neue IBAN.",
+    )
+    proposal, _ = run_case("bank_details_changed", searched_case("bank_details_changed", reply))
+    assert proposal.action == "escalate"
+    assert proposal.reasons == ["UNVERIFIABLE_ACTION"]
+    assert proposal.vendor_email_de is None
+
+
+def test_a_duplicate_with_a_changed_iban_may_be_rejected_without_an_email():
+    reply = answer(
+        action="reject",
+        citations=["AP-duplicates"],
+        vendor_email_de="Bitte senden Sie die Rechnung mit Ihrer neuen IBAN erneut.",
+    )
+    case_id = "duplicate_and_bank_change"
+    proposal, _ = run_case(case_id, searched_case(case_id, reply))
+    assert proposal.action == "reject"
+    assert proposal.reasons == []
+    assert proposal.vendor_email_de is None
+
+
 def test_a_cited_proposal_stands():
     proposal, _ = run_case(
         "missing_vat_id", searched(answer(action="request_correction", citations=["UStG-14-4"]))
