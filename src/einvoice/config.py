@@ -10,6 +10,8 @@ class Settings(BaseSettings):
     mlflow_tracking_uri: str = "sqlite:///mlflow.db"
     llm_provider: str = "replay"
     llm_model: str = ""
+    # 0 means no limit (paid tiers); the Gemini free tier allows 15 requests per minute per model.
+    llm_requests_per_minute: int = 0
     ollama_base_url: str = "http://localhost:11434"
     # Read here and passed to the chat clients, because .env is not copied into os.environ.
     openai_api_key: SecretStr | None = None

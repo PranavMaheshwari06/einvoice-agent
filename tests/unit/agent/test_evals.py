@@ -1,3 +1,4 @@
+import asyncio
 import json
 from pathlib import Path
 
@@ -142,3 +143,43 @@ def test_case_search_returns_at_most_max_chunks():
         if tool.name == "search_rules"
     )
     assert len(search.invoke({"query": "x", "k": 50})["chunks"]) == rag.MAX_CHUNKS
+
+
+def test_all_cases_share_one_event_loop():
+    # A live client caches its async connection pool on the first loop; a new loop per case
+    # failed with "Event loop is closed" from the second case on.
+    loops = []
+
+    class LoopRecordingModel(ReplayChatModel):
+        async def _agenerate(self, messages, stop=None, run_manager=None, **kwargs):
+            loops.append(asyncio.get_running_loop())
+            return self._generate(messages, stop, **kwargs)
+
+    def model_for(case):
+        return LoopRecordingModel.from_file(evals.replay_file(REPLAY_DIR, case))
+
+    evals.run(CASES[:2], model_for, stand_in_chunks())
+    assert len(loops) > 2
+    assert len(set(map(id, loops))) == 1
+
+
+def test_summary_counts_guardrail_escalations_by_code():
+    summary = evals.summarize(scores_of(CASES))
+    assert summary["guardrail_escalations"] == {"INSUFFICIENT_EVIDENCE": 2}
+
+
+RECORDED_DIR = ROOT / "evals" / "recorded" / "gemini-3.5-flash-lite"
+
+
+def test_the_committed_agent_report_is_the_replay_of_the_recorded_run(tmp_path):
+    report = evals.evaluate(
+        CASES_FILE,
+        RECORDED_DIR,
+        stand_in_chunks(),
+        Settings(llm_provider="replay"),
+        tmp_path,
+        False,
+    )
+    committed = json.loads((ROOT / "reports" / "agent_eval.json").read_text(encoding="utf-8"))
+    assert report == committed
+    assert report["replay_fixtures"] == {"recorded from openai:gemini-3.5-flash-lite": len(CASES)}

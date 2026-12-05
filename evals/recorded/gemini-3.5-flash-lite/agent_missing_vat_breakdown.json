@@ -1,0 +1,31 @@
+{
+ "case": "missing_vat_breakdown",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1006
+     },
+     "id": "call_10487718594716902495",
+     "type": "tool_call"
+    },
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "MISSING_VAT_BREAKDOWN"
+     },
+     "id": "call_10487718594716902154",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\n  \"action\": \"request_correction\",\n  \"explanation\": \"Gemäß § 14 Abs. 4 Nr. 7 und 8 UStG muss eine Rechnung das nach Steuersätzen aufgeschlüsselte Entgelt sowie den anzuwendenden Steuersatz und den Steuerbetrag enthalten. Diese Aufschlüsselung fehlt in der vorliegenden Rechnung (RE-2026-0412), weshalb der Lieferant eine korrigierte Rechnung ausstellen muss.\",\n  \"citations\": [\n    \"UStG-14-4\",\n    \"AP-mandatory-content\"\n  ],\n  \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nwir haben Ihre Rechnung RE-2026-0412 vom 14.09.2026 erhalten. Leider entspricht die Rechnung nicht vollständig den gesetzlichen Vorgaben nach § 14 Abs. 4 UStG, da die erforderliche Aufschlüsselung des Entgelts nach Steuersätzen sowie der entsprechende Steuerbetrag (Umsatzsteueraufschlüsselung) fehlen.\\n\\nWir bitten Sie daher, uns eine korrigierte Rechnung zukommen zu lassen, die diese Angaben enthält.\\n\\nVielen Dank im Voraus.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"\n}",
+   "tool_calls": []
+  }
+ ]
+}

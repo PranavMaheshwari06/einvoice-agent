@@ -1,0 +1,44 @@
+{
+ "case": "duplicate_and_bank_change",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1029
+     },
+     "id": "call_1542567528988393610",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_vendor_history",
+     "args": {
+      "vat_id": "DE100000001"
+     },
+     "id": "call_5581715543273447290",
+     "type": "tool_call"
+    },
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "duplicate invoice bank details changed vendor master record"
+     },
+     "id": "call_5581715543273447059",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"reject\", \"explanation\": \"Die Rechnung RE-2026-0412 von Muster Bürobedarf GmbH hat dieselbe Rechnungsnummer und den gleichen Verkäufer wie eine bereits eingegangene Rechnung und stellt somit ein Duplikat dar (AP-duplicates). Zudem weicht die IBAN von den Stammdaten ab (AP-bank-details), allerdings führt das Duplikat bereits zur Ablehnung der Buchung.\", \"citations\": [\"AP-duplicates\", \"AP-bank-details\"], \"vendor_email_de\": null}",
+   "tool_calls": []
+  }
+ ]
+}

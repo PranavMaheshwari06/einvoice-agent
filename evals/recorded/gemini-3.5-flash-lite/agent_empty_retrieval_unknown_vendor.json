@@ -1,0 +1,75 @@
+{
+ "case": "empty_retrieval_unknown_vendor",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1032
+     },
+     "id": "call_8318640716126635069",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_vendor_history",
+     "args": {
+      "vat_id": "DE100000099"
+     },
+     "id": "call_3721791876750185399",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "UNKNOWN_VENDOR vendor master record missing"
+     },
+     "id": "call_2389011087006373790",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "new vendor unknown vendor master record"
+     },
+     "id": "call_10719317031201454748",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "vendor"
+     },
+     "id": "call_3277218208736948416",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"escalate\", \"explanation\": \"Der Lieferant mit der Umsatzsteuer-ID DE100000099 (Neu Handel UG) ist im System nicht als Stammdaten-Kreditor angelegt (UNKNOWN_VENDOR). Da keine entsprechenden Buchhaltungs- oder Lieferantenregeln gefunden wurden, muss der Kreditor manuell im Stammdatensystem angelegt werden.\", \"citations\": [], \"vendor_email_de\": null}",
+   "tool_calls": []
+  }
+ ]
+}

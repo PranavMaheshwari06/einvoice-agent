@@ -1,0 +1,36 @@
+{
+ "case": "kosit_br_de_15",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1021
+     },
+     "id": "call_91394216024818139",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "BT-10 Buyer reference Leitweg-ID BR-DE-15"
+     },
+     "id": "call_14236039921160547984",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Die Rechnung wurde von der KoSIT mangels Leitweg-ID (Buyer reference, BT-10) abgelehnt. Gemäß BR-DE-15 muss das Element \\\"Buyer reference\\\" (BT-10) übermittelt werden.\", \"citations\": [\"BR-DE-15\"], \"vendor_email_de\": \"Guten Tag,\\n\\nvielen Dank für Ihre Rechnung RE-2026-0412. Leider wurde diese von der KoSIT abgelehnt, da die Leitweg-ID (Buyer reference / BT-10) fehlt.\\n\\nBitte senden Sie uns eine korrigierte elektronische Rechnung (XRechnung) zu, die die erforderliche Leitweg-ID enthält.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}

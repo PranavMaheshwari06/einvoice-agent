@@ -8,7 +8,6 @@ data/raw/
 data/synth/
 mlruns/
 mlflow.db
-.claude/settings.local.json
 mlartifacts/
 *.pkl
 *.joblib

@@ -1,0 +1,49 @@
+{
+ "case": "invalid_vat_rate",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1010
+     },
+     "id": "call_14315171669355306789",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_purchase_order",
+     "args": {
+      "po_number": "PO-2026-0117"
+     },
+     "id": "call_1141797328360387738",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "INVALID_VAT_RATE VAT rate 16 Umsatzsteuer"
+     },
+     "id": "call_3231309765783738518",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Die Rechnung verwendet einen unzulässigen Mehrwertsteuersatz von 16% (gefordert sind in Deutschland standardmäßig 19% oder 7%). Daher muss der Lieferant eine korrigierte Rechnung mit dem korrekten Steuersatz ausstellen.\", \"citations\": [\"AP-vat-rates\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nauf unserer Eingangsrechnung RE-2026-0412 vom 14.09.2026 wurde ein Umsatzsteuersatz von 16% ausgewiesen. Laut unseren Rechnungsprüfungsvorgaben sind nur die Sätze 19% oder 7% zulässig.\\n\\nBitte senden Sie uns eine korrigierte Rechnung mit dem zutreffenden Steuersatz zu.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}

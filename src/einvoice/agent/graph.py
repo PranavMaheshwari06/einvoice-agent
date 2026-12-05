@@ -36,7 +36,17 @@ GUARDRAIL_EXPLANATIONS = {
     "UNSUPPORTED_EXPLANATION": (
         "The explanation did not cite rule texts found in this run; a person decides."
     ),
+    "UNVERIFIABLE_ACTION": (
+        "The proposed action needs a check the assistant cannot make (the document, the "
+        "validator or a known vendor contact); a person decides."
+    ),
 }
+# The model sees tool results, never the document or the validator report, so it cannot clear
+# these reasons; three recorded A5 runs approved them with an invented check.
+DOCUMENT_REASONS = {"NOT_VALIDATED", "EVIDENCE_NOT_FOUND", "LOW_EXTRACTION_CONFIDENCE"}
+# AP policy "Bank details": a changed IBAN is confirmed through a known channel, never through
+# the invoice's sender, so neither a correction request nor an email to that sender is allowed.
+BANK_CHANGE_ACTIONS = {"reject", "escalate"}
 
 
 class AgentProposal(BaseModel):
@@ -51,6 +61,7 @@ class AgentProposal(BaseModel):
 
 class AgentState(TypedDict):
     messages: Annotated[list[AnyMessage], add_messages]
+    reasons: list[str]
     proposal: NotRequired[AgentProposal]
 
 
@@ -84,6 +95,24 @@ def check_answer(messages: Sequence[AnyMessage]) -> AgentProposal:
     return proposal.model_copy(update={"reasons": []})
 
 
+def check_action(proposal: AgentProposal, reasons: list[str]) -> AgentProposal:
+    """Refuse actions the model cannot justify from what it saw; its citations stay."""
+    approves_unseen = proposal.action == "approve_booking" and DOCUMENT_REASONS & set(reasons)
+    bank_change = "BANK_DETAILS_CHANGED" in reasons
+    if approves_unseen or (bank_change and proposal.action not in BANK_CHANGE_ACTIONS):
+        return proposal.model_copy(
+            update={
+                "action": "escalate",
+                "explanation": GUARDRAIL_EXPLANATIONS["UNVERIFIABLE_ACTION"],
+                "vendor_email_de": None,
+                "reasons": ["UNVERIFIABLE_ACTION"],
+            }
+        )
+    if bank_change:
+        return proposal.model_copy(update={"vendor_email_de": None})
+    return proposal
+
+
 def build_graph(model: BaseChatModel, tools: Sequence[BaseTool]):
     bound = model.bind_tools(tools)
 
@@ -96,7 +125,7 @@ def build_graph(model: BaseChatModel, tools: Sequence[BaseTool]):
         return "tools" if wants_tools and rounds < MAX_TOOL_ROUNDS else "finalize"
 
     def finalize(state: AgentState) -> dict:
-        return {"proposal": check_answer(state["messages"])}
+        return {"proposal": check_action(check_answer(state["messages"]), state["reasons"])}
 
     graph = StateGraph(AgentState)
     graph.add_node("agent", agent)
@@ -119,7 +148,7 @@ async def propose(
         SystemMessage(PROMPT_FILE.read_text(encoding="utf-8")),
         HumanMessage(f"Invoice id {invoice_id} is in review. Reasons: {', '.join(reasons)}."),
     ]
-    state = await build_graph(model, tools).ainvoke({"messages": messages})
+    state = await build_graph(model, tools).ainvoke({"messages": messages, "reasons": reasons})
     return state["proposal"], state["messages"]
 
 

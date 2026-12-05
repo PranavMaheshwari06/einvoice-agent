@@ -1,0 +1,36 @@
+{
+ "case": "missing_vat_id",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1001
+     },
+     "id": "call_10326644357199018874",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "UStG § 14 Pflichtangaben UStIdNr"
+     },
+     "id": "call_12826602288727403279",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\n  \"action\": \"request_correction\",\n  \"explanation\": \"Gemäß § 14 Abs. 4 Nr. 2 UStG muss eine Rechnung die Steuernummer oder die Umsatzsteuer-Identifikationsnummer des leistenden Unternehmers enthalten. Diese Angabe fehlt auf der Rechnung.\",\n  \"citations\": [\n    \"UStG-14-4\",\n    \"AP-mandatory-content\"\n  ],\n  \"vendor_email_de\": \"Guten Tag,\\n\\nwir haben Ihre Rechnung RE-2026-0412 vom 14.09.2026 erhalten. Leider fehlt auf der Rechnung die Angabe Ihrer Umsatzsteuer-Identifikationsnummer oder Steuernummer (gemäß § 14 Abs. 4 UStG).\\n\\nBitte senden Sie uns eine korrigierte Rechnung zu, die diese Angabe enthält.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"\n}",
+   "tool_calls": []
+  }
+ ]
+}

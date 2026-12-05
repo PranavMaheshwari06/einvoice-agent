@@ -1,0 +1,44 @@
+{
+ "case": "unknown_vendor",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1020
+     },
+     "id": "call_11171617678129213115",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_vendor_history",
+     "args": {
+      "vat_id": "DE100000099"
+     },
+     "id": "call_4066029717766863110",
+     "type": "tool_call"
+    },
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "unknown vendor master record new vendor"
+     },
+     "id": "call_4066029717766864051",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"escalate\", \"explanation\": \"Der Kreditor mit der USt-IdNr. DE100000099 (Neu Handel UG) ist im Kreditor-Stammdatenverzeichnis nicht angelegt (UNKNOWN_VENDOR). Gemäß Richtlinie AP-vendor-master-data müssen Lieferanten im Stammdatenverzeichnis existieren und dürfen nicht aus einer Rechnung heraus angelegt werden. Die Buchung muss daher eskaliert werden, damit der Kreditor zunächst angelegt werden kann.\", \"citations\": [\"AP-vendor-master-data\"], \"vendor_email_de\": null}",
+   "tool_calls": []
+  }
+ ]
+}

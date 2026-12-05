@@ -1,0 +1,49 @@
+{
+ "case": "po_not_found",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1014
+     },
+     "id": "call_12922251577428288417",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_purchase_order",
+     "args": {
+      "po_number": "PO-2026-9999"
+     },
+     "id": "call_17588169388437607133",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "PO_NOT_FOUND purchase order missing invalid"
+     },
+     "id": "call_16983563798348362893",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Die auf der Rechnung angegebenen Bestellnummer PO-2026-9999 konnte im System nicht gefunden werden. Gemäß den Richtlinien für die Rechnungsprüfung muss jede Rechnung eine gültige und vorhandene Bestellnummer des entsprechenden Lieferanten angeben.\", \"citations\": [\"AP-purchase-order-matching\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nauf Ihrer Rechnung RE-2026-0412 haben wir die Bestellnummer PO-2026-9999 angegeben vorgefunden, die in unserem System leider nicht existiert.\\n\\nBitte teilen Sie uns die korrekte Bestellnummer mit oder senden Sie uns eine korrigierte Rechnung zu, damit wir die Bearbeitung fortführen können.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}

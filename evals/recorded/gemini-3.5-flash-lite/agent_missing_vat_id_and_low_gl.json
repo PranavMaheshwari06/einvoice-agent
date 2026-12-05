@@ -1,0 +1,52 @@
+{
+ "case": "missing_vat_id_and_low_gl",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1028
+     },
+     "id": "call_7032789879609030821",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_vendor_history",
+     "args": {
+      "vat_id": ""
+     },
+     "id": "call_10658151930509161867",
+     "type": "tool_call"
+    },
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "missing vat id mandatory invoice requirements UStG 14"
+     },
+     "id": "call_10658151930509160904",
+     "type": "tool_call"
+    },
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "LOW_GL_CONFIDENCE accounting coding"
+     },
+     "id": "call_10658151930509164037",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\n  \"action\": \"request_correction\",\n  \"explanation\": \"Die Rechnung enthält keine Steuernummer oder Umsatzsteuer-Identifikationsnummer des leistenden Unternehmers gemäß § 14 Abs. 4 Nr. 2 UStG (MISSING_VAT_ID). Zudem ist das Buchungskonto nicht mit hoher Sicherheit bestimmt (LOW_GL_CONFIDENCE). Gemäß den Richtlinien ist bei fehlenden Pflichtangaben eine korrigierte Rechnung beim Kreditor anzufordern.\",\n  \"citations\": [\n    \"UStG-14-4\",\n    \"AP-mandatory-content\",\n    \"AP-automatic-booking\"\n  ],\n  \"vendor_email_de\": \"Guten Tag,\\n\\nvielen Dank für Ihre Rechnung RE-2026-0412 vom 14.09.2026 über Toner schwarz. Leider fehlt auf der Rechnung die Steuernummer oder Umsatzsteuer-Identifikationsnummer Ihres Unternehmens, welche gemäß § 14 Abs. 4 UStG zwingend erforderlich ist.\\n\\nWir bitten Sie daher, uns eine korrigierte Rechnung mit den vollständigen Pflichtangaben zukommen zu lassen.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"\n}",
+   "tool_calls": []
+  }
+ ]
+}

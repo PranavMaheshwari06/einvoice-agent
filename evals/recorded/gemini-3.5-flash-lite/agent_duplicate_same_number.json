@@ -1,0 +1,49 @@
+{
+ "case": "duplicate_same_number",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1017
+     },
+     "id": "call_8704123181706920564",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_vendor_history",
+     "args": {
+      "vat_id": "DE100000001"
+     },
+     "id": "call_16597672249003019221",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "DUPLICATE_INVOICE duplicate invoice same seller and number"
+     },
+     "id": "call_5116499427469467278",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"reject\", \"explanation\": \"Die Rechnung RE-2026-0412 von Muster Bürobedarf GmbH ist ein Duplikat, da dieselbe Rechnungsnummer bereits zuvor eingereicht und verbucht wurde.\", \"citations\": [\"AP-duplicates\"], \"vendor_email_de\": null}",
+   "tool_calls": []
+  }
+ ]
+}

@@ -27,8 +27,8 @@ an unchanged copy of the schematron (39 rules, no BR-DEX), the UStG chunker on a
 file in the gesetze-im-internet.de structure, the threshold rule, and `store`/`search` against
 a fake connection with the hashing stub encoder. Nothing here ran against pgvector or e5.
 
-Limits: `MIN_SIMILARITY = 0.80` is provisional; e5 gives unrelated texts high cosine scores, so
-the value must be set from live queries. The UStG XML structure is unconfirmed (no access to
-gesetze-im-internet.de from the cloud). Long chunks such as § 14 Abs. 4 may exceed the 512
+Limits: `MIN_SIMILARITY = 0.82` was set from 14 live queries with a margin of only 0.03, so it
+is a judgement; e5 gives unrelated texts high cosine scores. The UStG XML structure was
+confirmed against gesetze-im-internet.de in A5 live. Long chunks such as § 14 Abs. 4 may exceed the 512
 tokens e5 reads and lose their end. Schematron messages with computed parts (BR-DE-18, the
 BR-DE-CVD rules) lose those parts.

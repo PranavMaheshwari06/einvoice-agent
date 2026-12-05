@@ -1,0 +1,36 @@
+{
+ "case": "missing_invoice_number",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1003
+     },
+     "id": "call_14780447972713290201",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "Rechnungsnummer §14 Abs. 4 UstG"
+     },
+     "id": "call_7874171118804628771",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "```json\n{\"action\": \"request_correction\", \"explanation\": \"Die Rechnung enthält keine Rechnungsnummer, was gemäß § 14 Abs. 4 Nr. 4 UStG eine Pflichtangabe ist. Daher muss der Lieferant eine korrigierte Rechnung mit Rechnungsnummer bereitstellen.\", \"citations\": [\"UStG-14-4\", \"AP-mandatory-content\"], \"vendor_email_de\": \"Guten Tag,\\n\\nvielen Dank für Ihre Lieferung. Bei der Prüfung Ihrer Rechnung (Auftragsnummer PO-2026-0117 vom 14.09.2026) ist uns aufgefallen, dass die Rechnungsnummer fehlt. Nach § 14 Abs. 4 UStG ist eine fortlaufende Rechnungsnummer zwingend erforderlich.\\n\\nBitte senden Sie uns eine korrigierte Rechnung mit einer Rechnungsnummer zu.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}}\n```",
+   "tool_calls": []
+  }
+ ]
+}

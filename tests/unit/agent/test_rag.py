@@ -6,6 +6,7 @@ import pytest
 from conftest import FIXTURES, FakeDatabase, stub_encode
 from einvoice.agent import rag
 from einvoice.agent.rag import Chunk
+from einvoice.db import db
 
 POLICY = FIXTURES.parents[1] / "data" / "rules" / "ap_policy.md"
 SCHEMATRON = FIXTURES / "kosit" / "XRechnung-UBL-validation.xsl"
@@ -126,3 +127,23 @@ def test_search_never_returns_more_than_max_chunks():
     conn = FakeDatabase()
     rag.search(conn, stub_encode, "alles", 1000)
     assert conn.sent[0][1]["k"] == rag.MAX_CHUNKS
+
+
+@pytest.mark.integration
+def test_live_pgvector_ranks_by_cosine_similarity(live_connection):
+    db.migrate(live_connection)
+    chunks = [Chunk("BR-DE-15", "BR-DE-15", "Buyer reference"), Chunk("AP-duplicates", "D", "x")]
+    # 384 dimensions like e5-small; unit vectors so the expected cosine values are exact.
+    passages = np.zeros((2, 384))
+    passages[0, 0] = passages[1, 1] = 1.0
+    rag.store(live_connection, chunks, lambda _texts: passages)
+    rag.store(live_connection, chunks, lambda _texts: passages)
+
+    query = np.zeros(384)
+    query[:2] = [0.6, 0.8]
+    found = rag.nearest(live_connection, query, 5)
+
+    assert [(c["source_id"], c["similarity"]) for c in found] == [
+        ("AP-duplicates", 0.8),
+        ("BR-DE-15", 0.6),
+    ]

@@ -45,6 +45,14 @@ tests need the services from `deploy/compose.yaml` (added in phase R0a).
 Each phase appends a short section here: what was added, how to run it, what to look at.
 The release checklist (`docs/RELEASE_CHECKLIST.md`) is linked here when A9 writes it.
 
+### A6a UI design (S4)
+
+`docs/ui/brief.md` describes who uses the UI, the three screens, the user flows and the stack
+recommendation, and ends with the open points for your review. Open
+`docs/ui/prototype/index.html` in a browser to click through it: inbox, invoice view (click a
+field to see its evidence), checks, and the review queue with Approve, Correct and Reject. All
+data in it is invented (`data.js`); all UI text is in `strings.js`, German and English.
+
 ## Branches and pull requests in this repo
 
 - A **branch** is a movable name that points at a commit. Each commit moves the name forward.
@@ -83,5 +91,5 @@ places, and I kept both. Right after the merge it was 7 ahead and 0 behind.
 
 Why the next branch starts from the updated `main`: a branch started from an older branch
 carries commits that are already merged, or misses newer ones, and then the same files collide
-as here. `pranav/a5-agent` and the cloud copy `claude/a5-agent-implementation-t3sdlm` both end
-at `dcc73a6`, which is now in `main`, so either branch can be deleted; its commits stay.
+as here. `pranav/a5-agent` and a second copy of it both ended
+at the same commit, which is now in `main`, so either branch can be deleted; its commits stay.

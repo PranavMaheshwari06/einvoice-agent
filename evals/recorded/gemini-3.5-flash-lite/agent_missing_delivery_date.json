@@ -1,0 +1,36 @@
+{
+ "case": "missing_delivery_date",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1002
+     },
+     "id": "call_7518758963125355406",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "delivery date period missing invoice mandatory §14"
+     },
+     "id": "call_2030938588422672439",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Gemäß § 14 Abs. 4 Nr. 6 UStG muss eine Rechnung den Zeitpunkt der Lieferung oder sonstigen Leistung enthalten. Auf der Rechnung fehlt das Lieferdatum vollständig.\", \"citations\": [\"UStG-14-4\", \"BR-DE-TMP-32\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nvielen Dank für Ihre Rechnung RE-2026-0412 vom 14.09.2026. Bitte beachten Sie, dass gemäß den gesetzlichen Vorschriften (§ 14 Abs. 4 UStG) der Zeitpunkt der Lieferung bzw. Leistung auf der Rechnung zwingend angegeben werden muss.\\n\\nWir bitten Sie daher, uns eine korrigierte Rechnung mit dem entsprechenden Lieferdatum zukommen zu lassen.\\n\\nVielen Dank im Voraus.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}

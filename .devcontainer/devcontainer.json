@@ -2,7 +2,9 @@
   "name": "einvoice-agent",
   "dockerComposeFile": "../deploy/compose.yaml",
   "service": "dev",
-  "runServices": ["dev", "postgres", "validator", "mlflow"],
+  "runServices": ["dev", "postgres", "validator"],
+  "shutdownAction": "none",
+  "updateRemoteUserUID": false,
   "workspaceFolder": "/workspace",
   "remoteUser": "dev",
   "customizations": {

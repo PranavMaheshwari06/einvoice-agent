@@ -1,0 +1,75 @@
+{
+ "case": "evidence_not_found",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1026
+     },
+     "id": "call_11684159950303976899",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_purchase_order",
+     "args": {
+      "po_number": "PO-2026-0117"
+     },
+     "id": "call_11728989153468700172",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_vendor_history",
+     "args": {
+      "vat_id": "DE100000001"
+     },
+     "id": "call_13996268523969742397",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "EVIDENCE_NOT_FOUND"
+     },
+     "id": "call_12237408671655211764",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "LOW_EXTRACTION_CONFIDENCE"
+     },
+     "id": "call_6973274077717323152",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"approve_booking\", \"explanation\": \"Die Rechnungsdaten stimmen exakt mit der Bestellung PO-2026-0117 überein (4x Toner schwarz zu 105,00 EUR netto, Ware wurde vollständig empfangen). Die Überprüfung ergab, dass die Gründe EVIDENCE_NOT_FOUND und LOW_EXTRACTION_CONFIDENCE lediglich darauf beruhen, dass es sich um eine PDF-Rechnung handelt, die nicht vollautomatisch gebucht werden konnte. Da alle Positionen, Beträge und die Liefermenge übereinstimmen, kann die Buchung manuell freigegeben werden.\", \"citations\": [\"AP-automatic-booking\"], \"vendor_email_de\": null}",
+   "tool_calls": []
+  }
+ ]
+}

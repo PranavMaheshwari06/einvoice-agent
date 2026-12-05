@@ -1,0 +1,36 @@
+{
+ "case": "kosit_br_de_1",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1022
+     },
+     "id": "call_3472622829918343607",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "BR-DE-1 PAYMENT INSTRUCTIONS"
+     },
+     "id": "call_12043576264162617231",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Die Rechnung wurde vom KoSIT-Prüfer abgelehnt, da die Zahlungsanweisungen (PAYMENT INSTRUCTIONS / IBAN) fehlen.\", \"citations\": [\"BR-DE-1\", \"AP-automatic-booking\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nbei der Prüfung Ihrer Rechnung RE-2026-0412 vom 14.09.2026 hat sich herausgestellt, dass die gesetzlich bzw. elektronisch geforderten Angaben zur Zahlungsanweisung (IBAN / Payment Instructions) fehlen.\\n\\nBitte senden Sie uns eine korrigierte Rechnung, die diese Angaben enthält.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}

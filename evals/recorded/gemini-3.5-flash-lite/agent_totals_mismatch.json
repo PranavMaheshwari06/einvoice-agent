@@ -1,0 +1,36 @@
+{
+ "case": "totals_mismatch",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1008
+     },
+     "id": "call_6414815836249145543",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "TOTALS_MISMATCH gross net VAT"
+     },
+     "id": "call_9607470996331674992",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Die Rechnungsprüfung hat einen Rechenfehler festgestellt: Der Bruttobetrag ist mit 509.80 angegeben, während Netto (420.00) plus MwSt (79.80) rechnerisch 499.80 ergeben.\", \"citations\": [\"AP-automatic-booking\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nbei der Prüfung Ihrer Rechnung RE-2026-0412 vom 14.09.2026 ist uns ein Differenz bei den Summen aufgefallen: Der Nettobetrag beträgt 420.00 EUR zuzüglich 79.80 EUR MwSt (ergibt 499.80 EUR), der Bruttobetrag ist jedoch mit 509.80 EUR ausgewiesen.\\n\\nBitte senden Sie uns eine korrigierte Rechnung zu.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}

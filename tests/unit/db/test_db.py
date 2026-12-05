@@ -1,12 +1,10 @@
 import json
 import re
-import uuid
 
 import psycopg
 import pytest
 
 from conftest import FakeDatabase
-from einvoice.config import get_settings
 from einvoice.db import db
 from einvoice.models import NotFound
 
@@ -135,19 +133,6 @@ def test_vendor_history_lists_booked_accounts():
     history = db.fetch_vendor_history(conn, "DE100000001")
     assert history["vendor"] == {"name": "Muster GmbH", "iban": "DE89370400440532013000"}
     assert history["invoices"][0]["gl_account"] == "4930"
-
-
-@pytest.fixture
-def live_connection():
-    """A connection whose tables live in a throwaway schema, so the dev data stays untouched."""
-    schema = f"test_{uuid.uuid4().hex}"
-    with db.connect(get_settings().database_url) as connection:
-        connection.execute(f"CREATE SCHEMA {schema}")
-        connection.execute(f"SET search_path TO {schema}, public")
-        connection.commit()
-        yield connection
-        connection.rollback()
-        connection.execute(f"DROP SCHEMA {schema} CASCADE")
 
 
 def write_master_data(directory):

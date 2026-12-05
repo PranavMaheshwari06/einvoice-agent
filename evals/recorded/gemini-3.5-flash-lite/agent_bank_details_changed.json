@@ -1,0 +1,44 @@
+{
+ "case": "bank_details_changed",
+ "source": "recorded from openai:gemini-3.5-flash-lite",
+ "responses": [
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_invoice",
+     "args": {
+      "invoice_id": 1019
+     },
+     "id": "call_3876022608446750270",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "",
+   "tool_calls": [
+    {
+     "name": "get_vendor_history",
+     "args": {
+      "vat_id": "DE100000001"
+     },
+     "id": "call_6784565517224293886",
+     "type": "tool_call"
+    },
+    {
+     "name": "search_rules",
+     "args": {
+      "query": "bank details changed vendor master iban verification AP policy"
+     },
+     "id": "call_6784565517224294775",
+     "type": "tool_call"
+    }
+   ]
+  },
+  {
+   "content": "{\"action\": \"request_correction\", \"explanation\": \"Die auf der Rechnung angegebenen Bankdaten (IBAN: DE75512108001245126199) weichen von den im Kreditorstamm hinterlegten Daten ab (IBAN: DE89370400440532013000). Gem\\u00e4ss den Pr\\u00fcfrichtlinien m\\u00fcssen abweichende Bankverbindungen vor der Buchung verifiziert werden.\", \"citations\": [\"AP-bank-details\"], \"vendor_email_de\": \"Sehr geehrte Damen und Herren,\\n\\nauf Ihrer Rechnung RE-2026-0412 haben wir eine abweichende IBAN (DE75512108001245126199) im Vergleich zu unseren Stammdaten festgestellt.\\n\\nBitte bestätigen Sie uns kurz schriftlich die Änderung Ihrer Bankverbindung, damit wir die Zahlung veranlassen können.\\n\\nMit freundlichen Grüßen\\nBuchhaltung\"}",
+   "tool_calls": []
+  }
+ ]
+}
