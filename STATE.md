@@ -2,26 +2,28 @@
 
 Read this first in every session. Update it before every commit.
 
-Current phase: **A5 owner review done except one decision; A6a approved** (2026-12-04). A0 to
-A5 are built; R0a, R0b and A4 are live and merged. Everything not yet in `main` sits on
-`pranav/a6a-ui-design`: A5 live, the SPEC hardening, the single-image dev stack, the A6a
-prototype with the owner's answers, and the A5 action guardrail.
+Current phase: **next is A6b-1** (2026-12-05). A0 to A5 are built; R0a, R0b and A4 are live and
+merged; the A5 owner review and A6a are done. A5 live, the SPEC hardening, the single-image dev
+stack, the A6a prototype and the A5 action guardrail reach `main` with the pull request from
+`pranav/a6a-ui-design`.
 Design: `docs/SPEC.md`. History: `docs/PHASE_LOG.md`.
 
 ## Next session
 Laptop (dev container).
 
-0. Owner, on the host: `make up` rebuilds `einvoice-app` with `gh` and adds the `gh-config`
-   volume (decision log 2026-12-04); this restarts the dev container. Then, once, inside it:
-   `gh auth login`, and `git config --local credential.https://github.com.helper '!gh auth git-credential'`.
-1. Owner, the one open A5 decision (STOP): commit the 254 extraction replies under
-   `evals/recorded/gemini-3.5-flash-lite/extraction/` or keep them local (UNVERIFIED line), and
-   whether a paid key is used for repeated agent runs (one run is one sample).
-2. Owner: open and merge the pull request `pranav/a6a-ui-design` -> `main` ("Create a merge
-   commit"). The older branches `pranav/a5-live`, `pranav/spec-hardening` and
+0. Owner, on the host, if `gh` is not yet in the dev container: `make up` rebuilds `einvoice-app`
+   with `gh` and adds the `gh-config` volume (decision log 2026-12-04); this restarts the dev
+   container. Then, once, inside it: `gh auth login`, and
+   `git config --local credential.https://github.com.helper '!gh auth git-credential'`.
+1. The pull request `pranav/a6a-ui-design` -> `main` must be merged ("Create a merge commit")
+   before A6b-1 starts. The older branches `pranav/a5-live`, `pranav/spec-hardening` and
    `pranav/dev-env-single-image` are inside it and need no pull request.
+2. Create the A6b-1 branch with `git fetch origin` and
+   `git switch -c pranav/a6b1-api-security origin/main`. Do not check out the local `main` while it
+   is behind `origin/main`: the old commit still tracks the git-ignored working files, and the
+   checkout overwrites the local copies.
 3. Session A6b-1 (API and security base, SPEC 3.14 items 1 to 8 and 10, and the `S` rules of
-   item 11) on `pranav/a6b1-api-security`, started from the updated `main`. It adds the three
+   item 11) on `pranav/a6b1-api-security`, started from the updated `origin/main`. It adds the three
    API endpoints of the brief's answer 2 and starts with the `pip-audit` findings (UNVERIFIED).
    First message: "Start A6b-1 from STATE.md."
 4. Session A6b-2 (UI) on `pranav/a6b2-ui`. Brief from S4 and the owner's answers in
@@ -45,9 +47,9 @@ the tip of the previous one unless that one is already merged into `main`.
 | S1 (done) | project setup, R0b fixes | merged |
 | S2 (done) | A4 build | `pranav/a4-models-eval` |
 | S3 (done) | A5 build | `pranav/a5-agent` |
-| S4 (built, awaiting owner review) | A6a UI design | `pranav/a6a-ui-design` (holds every unmerged branch) |
+| S4 (done) | A6a UI design | `pranav/a6a-ui-design` (holds every unmerged branch) |
 | L1 (done) | R0a, live passes R0b and A4 | `pranav/r0-dev-environment`, `pranav/r0b-live`, `pranav/a4-live` |
-| L1 (open, owner review) | A5 live | `pranav/a5-live` |
+| L1 (done) | A5 live | `pranav/a5-live` |
 | next | A6b-1, A6b-2, A7, A8, A9, one session each | `pranav/<phase>-<topic>` |
 
 If credits or time run out, resume from the "Next session" block.
@@ -64,7 +66,7 @@ real service.
 - [x] R0a Environment (dev container, Dockerfile, Compose, lockfile): [x] build, [x] live (L1)
 - [x] R0b Catch-up: [x] build (S1), [x] live (L1; the PDF/A line moved to A9)
 - [x] A4 Models + eval: [x] build (S2), [x] live (L1; raw scores, no calibration, owner decision)
-- [ ] A5 Agent: [x] build (S3), [ ] live (L1: recordings done; owner review 2026-12-04 done except the extraction-replies decision, STOP)
+- [ ] A5 Agent: [x] build (S3), [ ] live (L1: recordings done; owner review done 2026-12-05; extraction replies stay local, UNVERIFIED line to A9)
 - [x] A6a UI design: [x] prototype built (S4), [x] owner approval (2026-12-04, answers in `docs/ui/brief.md`)
 - [ ] A6b-1 API and security base (STOP: the owner reads the LLM data-flow table)
 - [ ] A6b-2 UI (STOP: the owner tries 5 cases)
@@ -182,6 +184,7 @@ One line each: date, decision, reason.
 - 2026-11-03: Stack recommendation for A6b: FastAPI + Jinja2 + HTMX (vendored `htmx.min.js`); Jinja2 becomes a direct dependency of `api`, the `ui` extra with streamlit goes. Proposed, not decided: the owner approves at the A6a STOP.
 - 2026-11-03: Decision buttons appear only when a proposal row exists, because SPEC 3.12 approve and correct are `/proposals/{id}/...`; the agent runs on demand (`POST /reviews/{id}/agent`). "Correct" changes what was read (account, amounts, due date), not the vendor's invoice; net + VAT = gross is checked in cents before saving.
 - 2026-11-03: Prototype sample data is checked against the package: VAT ids pass `ustg14.is_valid_german_vat_id`, IBANs have valid check digits, amounts add up, check messages are the engine's real strings, and LOW_EXTRACTION_CONFIDENCE is set exactly when one of `engine.REQUIRED_EXTRACTED_FIELDS` is below 0.9. Found on the way: the A5 eval cases use VAT id `DE100000001`, which fails the check digit; harmless there because each case fixes the failed checks the agent sees.
+- 2026-12-05: Owner: the 254 extraction replies stay local (git-ignored) until A9, and no paid LLM key is used for now. Reason: committing the replies alone does not make `reports/metrics.json` reproducible in a fresh clone, and no CI reads them before A9; one agent run stays one sample.
 
 ## A5 live findings (L1, 2026-11-12, real e5 index, Gemini free tier)
 - Index: `einvoice db index` stored 55 chunks (§ 14 UStG Absätze, AP policy, BR-DE) in pgvector; the
@@ -267,7 +270,7 @@ covers it, and deleting the line.
 - [open: L1 owner] "Reopen in Container" in VS Code was not clicked; R0a checked `.devcontainer/devcontainer.json` with the devcontainer CLI (`up`, `exec`), which reads the same file.
 - [open: owner] `rules/ustg14.py::check_mandatory_fields`: applies the §33 UStDV small-invoice relief to every invoice with a gross total up to 250 EUR. §33 says that relief does not apply to invoices for services under §§ 3c, 6a and 13b UStG, and the rule does not look at that. Left unchanged on the owner's decision; the README Limitations names the gap. Decide whether the rule should check it.
 - [open: A9] `synth/generate.py`: the ZUGFeRD PDFs (reportlab plus `drafthorse.pdf.attach_xml`) are not valid PDF/A-3. Checked 2026-11-03 with Mustang-CLI 2.26.0 (the jar's sha256 equals GitHub's digest for core-2.26.0), run in a container without network: the control `tests/fixtures/corpus/MustangGnuaccountingBeispielRE-20201121_508.pdf` is PDF/A-3u compliant; `data/synth/invoices/inv_00011.pdf` and `inv_00012.pdf` (seed 1) fail PDF/A-3b on the same two rules, ISO 19005-3 §6.2.11.4.1 (Helvetica and Helvetica-Bold are not embedded) and §6.2.4.3 (DeviceGray without an output intent). The XML of inv_00012 is valid; the XML of inv_00011 fails only on its injected `vat_sum_off`. Mustang exits 0 for inv_00012 although its PDF is invalid, so a check must read the report, not the exit code. The owner accepted this as a limitation on 2026-11-03 and the README Limitations names it; generate.py is unchanged. A9 closes the line by making the generator write PDF/A-3 (embedded fonts, an output intent) or by keeping the README sentence.
-- [open: A5 owner] `extraction/prompts/extract_de.txt`: all 254 validation and test PDFs and scans recorded from gemini-3.5-flash-lite (2026-11-16); field accuracy is in "A5 live findings". The replies sit in the git-ignored `data/synth/replay/`, so a fresh clone cannot reproduce the committed `reports/metrics.json` and CI skips PDFs and scans, until the owner decides to commit them (STOP). Committing them alone does not make `metrics.json` reproducible in a fresh clone: that also needs the generated `data/synth`, the MLflow champion and the live validator.
+- [open: A9] `extraction/prompts/extract_de.txt`: all 254 validation and test PDFs and scans recorded from gemini-3.5-flash-lite (2026-11-16); field accuracy is in "A5 live findings". The replies sit in the git-ignored `data/synth/replay/`, so a fresh clone cannot reproduce the committed `reports/metrics.json` and CI skips PDFs and scans, while they stay local (owner, 2026-12-05). Committing them alone does not make `metrics.json` reproducible in a fresh clone: that also needs the generated `data/synth`, the MLflow champion and the live validator.
 - [open: A5] `evaluate.run_gold`: PDFs and scans count only where a reply exists under `<dir>/replay/`; scans also need tesseract.
 - [open: A6b] `llm.py`: the `ollama` and `anthropic` branches never reached a provider. The `openai` branch is live-checked with Gemini (tool calls with thought signatures, JSON answers).
 - [open: A6b] `db/db.py::fetch_invoice`, `fetch_purchase_order`, `fetch_vendor_history` and the MCP tools on top: never ran against Postgres; the stdio test only lists the tools. Full use needs stored invoices (A6b).
