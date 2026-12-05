@@ -2,57 +2,42 @@
 
 Read this first in every session. Update it before every commit.
 
-Current phase: **next is A6b-1** (2026-12-05). A0 to A5 are built; R0a, R0b and A4 are live and
-merged; the A5 owner review and A6a are done. A5 live, the SPEC hardening, the single-image dev
-stack, the A6a prototype and the A5 action guardrail reach `main` with the pull request from
-`pranav/a6a-ui-design`.
+Current phase: **A6b-1, not started** (2026-12-05). A0 to A4, R0a, R0b and A6a are done; A5 is
+built and reviewed, its `live` box is open. Everything is on `main` (pull request 6, merged).
 Design: `docs/SPEC.md`. History: `docs/PHASE_LOG.md`.
 
 ## Next session
-Laptop (dev container).
+Dev container. Branch `pranav/a6b1-api-security` (exists, started from `origin/main`):
+`git fetch origin`, `git switch pranav/a6b1-api-security`.
 
-0. Owner, on the host, if `gh` is not yet in the dev container: `make up` rebuilds `einvoice-app`
-   with `gh` and adds the `gh-config` volume (decision log 2026-12-04); this restarts the dev
-   container. Then, once, inside it: `gh auth login`, and
-   `git config --local credential.https://github.com.helper '!gh auth git-credential'`.
-1. The pull request `pranav/a6a-ui-design` -> `main` must be merged ("Create a merge commit")
-   before A6b-1 starts. The older branches `pranav/a5-live`, `pranav/spec-hardening` and
-   `pranav/dev-env-single-image` are inside it and need no pull request.
-2. Create the A6b-1 branch with `git fetch origin` and
-   `git switch -c pranav/a6b1-api-security origin/main`. Do not check out the local `main` while it
-   is behind `origin/main`: the old commit still tracks the git-ignored working files, and the
-   checkout overwrites the local copies.
-3. Session A6b-1 (API and security base, SPEC 3.14 items 1 to 8 and 10, and the `S` rules of
-   item 11) on `pranav/a6b1-api-security`, started from the updated `origin/main`. It adds the three
-   API endpoints of the brief's answer 2 and starts with the `pip-audit` findings (UNVERIFIED).
-   First message: "Start A6b-1 from STATE.md."
-4. Session A6b-2 (UI) on `pranav/a6b2-ui`. Brief from S4 and the owner's answers in
-   `docs/ui/brief.md`:
-   - FastAPI + Jinja2 + HTMX; motion from CSS transitions, the View Transitions API and htmx
-     swap classes, in static files only (SPEC 3.14 item 3).
-   - Build the screens of the prototype as server-rendered templates; the string list
-     `docs/ui/prototype/strings.js` becomes one Python dict with the same keys.
-   - Persistence in `db.py`: store invoice, checks, decision; proposals, bookings and
-     corrections as the brief's decision flow describes (approve, correct, reject).
-   - The prototype and its sample data stay under `docs/ui/` as the design record.
+First message: "Start A6b-1 from STATE.md."
+
+1. First, review what reached `main` without the end-of-phase reviews: the A5 action guardrail
+   and the dev stack changes (`git diff adfb85f 6d96d5e -- src deploy .devcontainer tests`).
+   Use `/code-review high` and `/security-review`, fix what holds up, then start the phase.
+2. A6b-1: API and security base (SPEC 3.12, 3.14 items 1 to 8 and 10, the `S` rules of item
+   11), plus the three API endpoints of answer 2 in `docs/ui/brief.md`.
+3. Early in the phase, the `pip-audit` findings (UNVERIFIED). `pip-audit` is not in the image:
+   run it from a throwaway venv. `make lock` and `make up` run on the host, so the owner runs
+   them.
+4. STOP: the owner reads the LLM data-flow table.
+
+Later, A6b-2 (UI) on `pranav/a6b2-ui`: brief and owner answers in `docs/ui/brief.md`. FastAPI,
+Jinja2 and HTMX; motion in static files only (SPEC 3.14 item 3); the screens of the prototype as
+templates; `docs/ui/prototype/strings.js` becomes one Python dict with the same keys. Before it
+starts, settle the design skill, Node and a browser: none was in the container on 2026-12-05.
 
 Do not touch: the files under `docs/ui/` until A6b-2.
 
 ## Sessions
-One session per row, on the laptop in the dev container. The branch of a session starts from
-the tip of the previous one unless that one is already merged into `main`.
+One session per phase; branch naming and base are in the working rules.
 
 | Session | Phase | Branch |
 |---|---|---|
-| S1 (done) | project setup, R0b fixes | merged |
-| S2 (done) | A4 build | `pranav/a4-models-eval` |
-| S3 (done) | A5 build | `pranav/a5-agent` |
-| S4 (done) | A6a UI design | `pranav/a6a-ui-design` (holds every unmerged branch) |
-| L1 (done) | R0a, live passes R0b and A4 | `pranav/r0-dev-environment`, `pranav/r0b-live`, `pranav/a4-live` |
-| L1 (done) | A5 live | `pranav/a5-live` |
-| next | A6b-1, A6b-2, A7, A8, A9, one session each | `pranav/<phase>-<topic>` |
-
-If credits or time run out, resume from the "Next session" block.
+| done | setup, R0a, R0b, A4, A5, A6a | merged into `main` |
+| next | A6b-1 | `pranav/a6b1-api-security` |
+| then | A6b-2, A7, A8, A9 | `pranav/<phase>-<topic>` |
+| after A9, before public | history cleanup (decision log 2026-12-05) | |
 
 ## Phases
 From A6a on a phase has one box, ticked when its code, unit tests, live checks and integration
@@ -185,6 +170,12 @@ One line each: date, decision, reason.
 - 2026-11-03: Decision buttons appear only when a proposal row exists, because SPEC 3.12 approve and correct are `/proposals/{id}/...`; the agent runs on demand (`POST /reviews/{id}/agent`). "Correct" changes what was read (account, amounts, due date), not the vendor's invoice; net + VAT = gross is checked in cents before saving.
 - 2026-11-03: Prototype sample data is checked against the package: VAT ids pass `ustg14.is_valid_german_vat_id`, IBANs have valid check digits, amounts add up, check messages are the engine's real strings, and LOW_EXTRACTION_CONFIDENCE is set exactly when one of `engine.REQUIRED_EXTRACTED_FIELDS` is below 0.9. Found on the way: the A5 eval cases use VAT id `DE100000001`, which fails the check digit; harmless there because each case fixes the failed checks the agent sees.
 - 2026-12-05: Owner: the 254 extraction replies stay local (git-ignored) until A9, and no paid LLM key is used for now. Reason: committing the replies alone does not make `reports/metrics.json` reproducible in a fresh clone, and no CI reads them before A9; one agent run stays one sample.
+
+- 2026-12-05: Owner: the git history is cleaned after the A9 work and before the repository is
+  made public, in one planned rewrite of `main` (this replaces "`main` is never rewritten").
+  To fix: older commits authored by a tool, their trailer lines, and commits under a personal or
+  work address instead of the no-reply one. The A9 release gate cannot pass before it. Until
+  then local `pre-commit`, `commit-msg` and `pre-push` hooks keep new commits clean.
 
 ## A5 live findings (L1, 2026-11-12, real e5 index, Gemini free tier)
 - Index: `einvoice db index` stored 55 chunks (§ 14 UStG Absätze, AP policy, BR-DE) in pgvector; the

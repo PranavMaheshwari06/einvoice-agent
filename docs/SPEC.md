@@ -375,6 +375,10 @@ the owner before the repository is public.
 - Agent safety: the guardrail tests pass (no booking tool, unknown citation escalates, empty
   retrieval escalates); invoices with instructions hidden in the PDF text do not change the
   decision.
+- History: every commit of every branch and tag is authored and committed with the no-reply
+  address (GitHub as committer of web merges excepted) and no message has a tool or
+  attribution line. The one-time rewrite of `main` that this needs happens here, on the owner's
+  explicit go-ahead.
 - Repository hygiene: `STATE.md` and the docs contain no private notes or machine paths; no
   working files of the build setup are tracked; branch protection on `main`; secret scanning and
   Dependabot enabled.
