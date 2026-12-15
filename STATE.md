@@ -2,28 +2,26 @@
 
 Read this first in every chat. Update it before every commit.
 
-Current unit: **A6b-1.1, not started** (plan of 2026-12-15; repository audited the same day,
-READY). A0 to A4, R0a, R0b and A6a are done; A5 is built and reviewed, its `live` box is open.
-Everything up to A6a is on `main` (pull request 6, merged). Design: `docs/SPEC.md`. History:
-`docs/PHASE_LOG.md`.
+Current unit: **A6b-1.1b, not started**. A6b-1.1 was split at a commit boundary: A6b-1.1a
+(reviews of the old A5 diff, the run_gold line, `pip-audit`) is done and pushed. A0 to A5, R0a,
+R0b and A6a are done. Design: `docs/SPEC.md`. History: `docs/PHASE_LOG.md`.
 
 ## Next session
-New chat in the dev container. Paste: `/build A6b-1.1`
+New chat in the dev container. Paste: `/build A6b-1.1b`
 
 Branch `pranav/a6b1-api-security` (exists, started from `origin/main`): `git fetch origin`,
 `git switch pranav/a6b1-api-security`.
 
-A6b-1.1 does, in this order:
-1. `/code-review high` and `/security-review` on what reached `main` without the end-of-phase
-   reviews (`git diff adfb85f 6d96d5e -- src deploy .devcontainer tests`); fix what holds up. A
-   manual read on 2026-12-15 found no defect there.
-2. `/close-unverified` on the `[open: A5]` line (`evaluate.run_gold`): all 254 PDFs and scans
-   have replies since 2026-11-16, so it closes with a test; then tick the A3 and A5 `live` boxes
-   (the extraction-replies line is tagged A9, not A5).
-3. `pip-audit` on `requirements.lock` from a throwaway venv (not in the image); the owner runs
-   `make lock` and `make up` on the host for the mlflow and setuptools versions.
-4. Migrations for `users`, `sessions`, `audit_log`, `invoice_files`, the roles and grants (SPEC
-   3.14 items 1, 2, 5, 10), the persistence functions in `db/db.py`, and the grant tests.
+Before the chat, owner on the host: `make lock`, then `make up` (mlflow 3.18 pin, setuptools and
+filelock from the audit). In the chat, after the integration tests: rerun `pip-audit` from a
+throwaway venv; if only orjson and torch remain, close the `[open: A6b-1]` audit line and move
+orjson to an A9 line.
+
+A6b-1.1b builds: migrations for `users`, `sessions`, `audit_log`, `invoice_files`, the roles and
+grants (SPEC 3.14 items 1, 2, 5, 10), the Compose login users with the local passwords, the
+persistence functions in `db/db.py`, and the grant tests (app role cannot UPDATE `audit_log` or
+`invoice_files` and cannot DELETE anywhere; read-only role cannot write; a second migration in a
+second throwaway schema works). Guardrail-grade slice: `builder` on opus, then `reviewer`.
 
 Unit U (the UI design artifact) is published and waits for the owner's comments and approval
 (link in the Units table). Comments are answered in a chat with `/build U`; the approval is
@@ -59,7 +57,8 @@ and `.b` here. A phase box is ticked when its last unit passes.
 |---|---|---|---|---|
 | 0 | done 2026-12-15 | `pranav/a6b1-api-security` | plan written into SPEC, STATE, working rules and commands | prompt for A6b-1.1 |
 | U | waiting for owner approval (published 2026-12-15) | none (hosted design page) | UI design artifact with motion and depth, from `docs/ui/brief.md`, `strings.js` and `data.js`; owner comments and approves. Canvas "Rechnungseingang UI design", https://claude.ai/artifact/H1QxUVLqL1Np5TS3EkzooK (private, version `1797336648-8bb4`): inbox, invoice view, review queue, login and states | approval date and link here and in `docs/ui/brief.md` |
-| A6b-1.1 | next | `pranav/a6b1-api-security` | old-diff reviews, `[open: A5]` closed, A3 and A5 live ticked, `pip-audit`; migrations (users, sessions, audit_log, invoice_files, roles and grants), persistence in `db/db.py`, grant tests | integration green |
+| A6b-1.1a | done 2026-12-15 | `pranav/a6b1-api-security` | old-diff reviews (4 fixes), `[open: A5]` closed, A3 and A5 live ticked, `pip-audit` rerun and mlflow pin raised | pushed |
+| A6b-1.1b | next | same | migrations (users, sessions, audit_log, invoice_files, roles and grants), persistence in `db/db.py`, grant tests | integration green |
 | A6b-1.2 | open | same | `api/main.py` with the endpoints of 3.12 and brief answer 2; login, sessions, roles; CSRF and Origin check; headers; error handler; upload checks with the page cap before `detect_format`; `einvoice user add` | upload, review, approve through the API with a login against Compose Postgres |
 | A6b-1.3 | open | same | agent read-only role and MCP environment, LLM timeouts, no invoice text in logs, hostile-PDF fixtures and the two injection tests, live write-up, `docs/notes/security.md` with the data-flow table (corpus row included), phase reviews | STOP: owner reads the table; A6b-1 box |
 | A6b-2.1 | open | `pranav/a6b2-ui` | templates and static files from the approved artifact, strings dict, vendored htmx, streamlit and the `ui` extra out, jinja2 and playwright in (owner: `make lock`, `make up`) | every screen works in the app |

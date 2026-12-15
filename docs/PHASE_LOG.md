@@ -264,3 +264,23 @@ The styling is one stylesheet of classes, as the CSP of A6b-2 needs. WCAG contra
 for 22 colour pairs: one, the coral border, failed 3:1 and was darkened. Not checked: the
 artboards were read, not rendered in a browser here (the A6b-2 gate renders the real pages).
 Result: published privately; waiting for the owner's comments and approval (STOP).
+
+## A6b-1.1a, reviews, the run_gold line and the dependency audit (2026-12-15)
+
+The A5 diff that reached `main` without the end-of-phase reviews (`adfb85f..6d96d5e`) got
+`/code-review high` and `/security-review`. The security review found nothing. Four review
+findings held and were fixed, each with a test that failed first: the agent guardrail now also
+refuses `approve_booking` for `KOSIT_REJECTED` and `UNKNOWN_VENDOR` (SPEC 3.7 updated);
+`einvoice agent-eval` replays the recorded run by default, so a plain run reproduces
+`reports/agent_eval.json` instead of overwriting it with the hand-written 32 of 32; `--record`
+refuses a folder that already holds fixtures and creates a new one. The committed report is
+unchanged, since no recorded reply approved either case. The `[open: A5]` line on
+`evaluate.run_gold` closed: a run over the local seed-1 data processed all 254 validation and test
+PDFs and scans with their replies and tesseract, none skipped; A3 and A5 `live` are ticked.
+`pip-audit` was rerun: mlflow (pin raised to 3.18), setuptools and filelock have fixes that the
+owner's `make lock` brings in; orjson has none yet and is reached only by unused tracing code. The
+owner narrowed the tool-name rule to commit messages, authors and code, so Markdown docs may link
+the design artifact; the local pre-push hook skips `*.md`. The unit was split here; A6b-1.1b
+builds the migrations, roles and persistence. Result: ruff clean, 362 unit and 8 integration
+tests pass.
+
