@@ -130,55 +130,69 @@ confirmed by the owner.
 ## Design artifact (unit U, 2026-12-15)
 
 The design source for A6b-2 (SPEC 3.12): a private Design canvas, "Rechnungseingang UI design",
-https://claude.ai/artifact/H1QxUVLqL1Np5TS3EkzooK (version `1797337640-9e3a`). The files are
+https://claude.ai/artifact/H1QxUVLqL1Np5TS3EkzooK (version `1797340086-a6ef`). The files are
 also in `docs/ui/design/`: `app.css` is the app's stylesheet, each `*.dc.html` one screen,
 `*-phone.dc.html` the same screen imported at 390 px. It replaces the A6a prototype for look,
 layout and motion; `strings.js` stays the string list and `data.js` the sample data.
 
-Redesign after the owner's first review (2026-12-15): phone version, better colours, clearer
-instructions, a landing page, and nothing that cannot be built as drawn.
+Second redesign after the owner's review (2026-12-15): more professional, no generic
+"generated" look (the owner's list of 20 patterns to avoid), phone first, a page that anyone
+can use, and a section about the project for recruiters and reviewers.
 
 | Screen | Desktop | Phone (below 720 px, same HTML) |
 |---|---|---|
-| Start and login (`/`) | what the system does, the four steps, the two outcomes, login card, how to work with it, limits | stacked; login below the introduction |
-| Inbox | next-step banner, upload with formats and size, filter with counts, table | bottom tab bar, rows as cards, upload offers the camera |
-| Invoice | reason banner, page with a yellow highlighter beside the fields, Checks tab | page preview pinned above the fields, scrolls to the highlighter |
-| Review queue | case list beside the case; steps 1 reason, 2 proposal, 3 decision; IBAN instruction; decisions with their consequence | list first, then the case with "Alle Fälle"; decisions in a bar at the bottom |
-| States | empty, file refused, processing, assistant timeout, no permission, error with request id, session expired | one column |
+| Start and login (`/`) | headline, one paragraph, the login form; beside it the sample invoice in perspective with its evidence marked and the check result in front; then what happens to an invoice, how to start, who may do what, limits, the project section, footer | one column, login before the picture |
+| Inbox | next-step note, upload with formats and size, result line, filter with counts, ruled table | rows as a list, upload offers the camera |
+| Invoice | reason note, the page with the highlighter beside the fields (page sticky), Checks tab as one table | a window onto the page opens under the tapped field; the whole page after the fields |
+| Review queue | case list beside the case; "Grund lesen", "Vorschlag holen", "Entscheiden", the current one marked; IBAN comparison and instruction; decisions with their consequence | list first, then the case with "Alle Fälle"; decisions in the page flow |
+| States | one row per state: trigger on the left, the message as shown on the right | one column |
 
 Design system (all in `app.css`):
-- Colour: petrol #0b5c73 for actions and links, deep petrol #0a3442 for the top bar and the
-  landing page, cool neutrals for surfaces. Status: green booked (check), amber to review
-  (diamond), red error (bar); each with icon and word, never colour alone. Dark mode follows
-  the system setting. WCAG 2.2 AA computed for 36 text and interface pairs in light and dark;
-  the lowest text pair is 5.55:1, the lowest interface pair 3.63:1.
-- Type: Inter and Inter Tight, served as woff2 from the app's static folder (OFL), tabular
-  figures for amounts. Spacing in 4 px steps, radii 6/10/14, three shadow levels.
-- Motion: transform and opacity, 140 to 380 ms, off under `prefers-reduced-motion`; page
-  changes cross-fade with the View Transitions API.
+- One idea: a paper invoice and a highlighter. Yellow #ffdf3d is the only accent and marks only
+  what needs a person's eyes: the evidence on the page, the selected field, the current step,
+  the current page in the navigation, invoices to review. Everything else is ink #16191d on
+  white, or #eceef0 on graphite #121417 in dark mode, which follows the system setting. Green
+  means booked, red error or danger; each status also has its icon and word. Selected items also
+  get an ink rule, so the state does not depend on the pale wash.
+- Type: the system UI font and the system monospace (codes, IBAN, rule ids), tabular figures
+  for amounts. No web font: the app loads only its own files, and the canvas now looks as the
+  app will.
+- Surfaces: no cards. Ruled tables, dividers and whitespace; the paper is the only object with
+  a shadow. The project section is a dark band, so the change of audience is visible.
+- Motion only for a change of state (highlighter, tab underline, a new upload row fading from
+  yellow, panels and the receipt in 160 ms, progress bar and skeleton); nothing on load or
+  scroll; all of it off under `prefers-reduced-motion`.
+- Contrast: WCAG 2.2 AA computed for every pair that occurs, in light, dark and the project
+  band; the lowest text pair is 5.55:1.
+- Phone: nothing is pinned (no bottom bar, no sticky preview or decision bar), touch targets
+  44 px or more, inputs 16 px.
 
 How each interaction is built (SPEC 3.14 item 3: no inline script or style):
 
 | Interaction | In the app |
 |---|---|
 | filter, tabs, case selection | links with a query; htmx swaps the panel |
-| upload | `POST /invoices`; the `htmx-request` class shows the progress bar (one bar: the pipeline runs inside one request and cannot report its steps) |
+| upload | `POST /invoices`; the `htmx-request` class shows the progress bar (one bar: the pipeline runs inside one request and cannot report its steps); the response holds the result line |
 | ask the assistant | `hx-post` to `/reviews/{id}/agent`; the skeleton is the `hx-indicator` |
 | approve, correct, reject | `hx-post` to `/proposals/{id}/...`; the server checks role, CSRF, the IBAN tick and the sum again |
-| highlighter, live sum check, IBAN tick enabling the button, copy, phone scroll to the mark | one static `app.js`; the highlighter box is set through CSSOM, which the CSP allows |
+| highlighter, phone evidence window, live sum check, IBAN tick enabling the button, copy | one static `app.js`; positions are set through the CSSOM, which the CSP allows |
+| project numbers on `/` | read from `reports/metrics.json`, `gl_coder.json` and `agent_eval.json` when the page renders; never typed into the template |
 | language, dark mode | cookie and reload; `prefers-color-scheme` |
 | sign out | a POST form with the CSRF token (a link in the design) |
 
-The artboards have no `style` attribute except the stand-in page text of the invoice, which the
-app replaces with the page image (`GET /invoices/{id}/pages/{n}`), and the highlighter box.
+The artboards have no `style` attribute except the stand-in page text, which the app replaces
+with the page image (`GET /invoices/{id}/pages/{n}`), and the highlighter and window positions.
 
 Open points for the owner (STOP of unit U):
-1. Palette: petrol, cool neutrals, green, amber and red status, yellow highlighter.
-2. The landing page is the login page at `/`; a signed-in visitor goes straight to the inbox.
-3. Phone patterns: bottom tab bar, cards, pinned page preview, decision bar at the bottom.
-4. The "English" button is inert in the design; the English strings and the longest-text check
+1. Look: ink on white, yellow highlighter as the only accent, system fonts, no cards.
+2. The landing page is the login page at `/` and carries the project section; a signed-in
+   visitor goes straight to the inbox.
+3. The project section: name, degree and the three links are placeholders (dashed underline)
+   for the owner; the three numbers come from `reports/` with their caveat.
+4. Phone patterns: nothing pinned; the evidence window under the tapped field.
+5. The "English" button is inert in the design; the English strings and the longest-text check
    are part of the A6b-2 gate.
-5. Photo upload goes through the scan path; how well OCR reads phone photos is not checked yet.
+6. Photo upload goes through the scan path; how well OCR reads phone photos is not checked yet.
 
 Approval: pending.
 

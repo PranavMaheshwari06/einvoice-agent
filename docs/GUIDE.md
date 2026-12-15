@@ -128,6 +128,15 @@ progress would be invented); why status carries an icon and a word as well as a 
 alone fails people who cannot tell red from green). The contrast of every colour pair was
 computed against WCAG 2.2 AA (4.5:1 for text, 3:1 for interface parts) before the owner saw it.
 
+The second redesign gave the design one idea: a paper invoice and a highlighter. Yellow marks
+only what needs a person's eyes (evidence, the selected field, the current step, invoices to
+review), everything else is ink on white. Be able to defend: why there is one accent colour (a
+colour that means "look here" loses its meaning if it also decorates); why system fonts (the
+app loads only its own files); why nothing is pinned on the phone (a pinned bar covers the
+content it belongs to); why the project numbers on the landing page are read from `reports/`
+instead of typed (a typed number goes stale the day the model is retrained); and why motion
+appears only when something changes (motion on load says nothing and slows the page).
+
 ## Branches and pull requests in this repo
 
 - A **branch** is a movable name that points at a commit. Each commit moves the name forward.

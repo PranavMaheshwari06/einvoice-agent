@@ -4,13 +4,11 @@
 <meta charset="utf-8">
 <title>Rechnungseingang: Start und Anmeldung</title>
 <script src="./support.js"></script>
-<link rel="stylesheet" href="/_blob/7c54c9e4dc69eef058dba8a7770a6159">
+<link rel="stylesheet" href="/_blob/fc6b9bb51744ed957676b102f799ea33">
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@600;700&amp;display=swap">
 <style>
 body{margin:0}
 </style>
@@ -19,37 +17,27 @@ body{margin:0}
 <header class="topbar">
   <div class="in">
     <span class="brand">
-      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#ffd166" stroke-width="2" aria-hidden="true"><path d="M7 3h10l5 5v17H7z"></path><path d="M17 3v5h5"></path><path d="M11 15l3 3 5-6"></path></svg>
-      <span>Rechnungseingang</span>
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="12" width="16" height="6" fill="#ffdf3d"></rect><path d="M7 3h10l5 5v17H7z" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M17 3v5h5M10 21h9" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+      <span class="word">Rechnungseingang</span>
     </span>
-    <button class="btn-bar" type="button">English</button>
+    <nav class="landing-nav" aria-label="Auf dieser Seite">
+      <a class="tbtn" href="#ablauf">Ablauf</a>
+      <a class="tbtn" href="#projekt">Über das Projekt</a>
+    </nav>
+    <button class="tbtn" type="button" lang="en">English</button>
   </div>
 </header>
 
+<main>
 <section class="hero" aria-labelledby="hero-h">
-  <div class="in">
-    <div>
-      <h1 id="hero-h">Eingangsrechnungen prüfen, bevor sie gebucht werden.</h1>
-      <p class="lead">Rechnungseingang liest XRechnung, ZUGFeRD, PDF und Scans, prüft jede Rechnung gegen § 14 UStG, die Bestellung und die Stammdaten und bucht nur, was alle Prüfungen besteht. Alles andere kommt mit Begründung zu Ihnen.</p>
-      <div class="facts" aria-label="Unterstützte Formate">
-        <span>XRechnung UBL und CII</span><span>ZUGFeRD</span><span>PDF</span><span>Scan oder Foto</span>
-      </div>
-      <ol class="pipe" aria-label="Ablauf einer Rechnung">
-        <li class="st"><b>1 Erkennen</b><span>XML, PDF oder Bild, am Inhalt erkannt</span></li>
-        <li class="st"><b>2 Lesen</b><span>Felder aus dem XML oder vom Seitentext, mit Fundstelle</span></li>
-        <li class="st"><b>3 Prüfen</b><span>Pflichtangaben, Rechnen, Bestellung, IBAN, Doppelte</span></li>
-        <li class="st"><b>4 Entscheiden</b><span>Regeln entscheiden; ein Modell schlägt nur das Konto vor</span></li>
-      </ol>
-      <div class="outcomes">
-        <div class="a"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 10.5l4 4 8-9"></path></svg>Alles bestanden: automatisch gebucht</div>
-        <div class="r"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M10 2l8 8-8 8-8-8z"></path></svg>Etwas offen: zur Prüfung, mit Grund</div>
-      </div>
-    </div>
+  <div>
+    <h1 id="hero-h">Eingangsrechnungen prüfen, bevor sie gebucht werden.</h1>
+    <p class="lead">Rechnungseingang liest XRechnung, ZUGFeRD, PDF und Scans, prüft jede Rechnung gegen § 14 UStG, die Bestellung und die Stammdaten und bucht nur, was jede Prüfung besteht. Alles andere landet mit dem Grund in Ihrer Prüfliste.</p>
 
     <form class="login" onSubmit="{{login}}" aria-labelledby="login-h" novalidate="{{ true }}">
       <div class="stack tight">
         <h2 id="login-h">Anmelden</h2>
-        <p class="muted small">Für Sachbearbeitung und Freigabe. Konten legt die Administration an.</p>
+        <p class="muted small">Für Sachbearbeitung und Freigabe. Ihr Konto legt die Administration an.</p>
       </div>
       <label class="field" for="user">Benutzername<input id="user" name="username" autocomplete="username" value="{{user}}" onInput="{{setUser}}"></label>
       <label class="field" for="pw">Passwort<input id="pw" name="password" type="password" autocomplete="current-password" value="{{pw}}" onInput="{{setPw}}"></label>
@@ -57,55 +45,153 @@ body{margin:0}
         <p class="err" role="alert">Benutzername oder Passwort falsch.</p>
       </sc-if>
       <sc-if value="{{signedIn}}" hint-placeholder-val="{{ false }}">
-        <a class="btn primary block" href="Inbox{{sfx}}.dc.html">Weiter zum Eingang</a>
+        <a class="btn primary block" href="Inbox{{sfx}}.dc.html">Zum Eingang</a>
       </sc-if>
       <sc-if value="{{notSignedIn}}" hint-placeholder-val="{{ true }}">
         <button class="btn primary block" type="submit">Anmelden</button>
       </sc-if>
-      <p class="muted small">Die Sitzung endet nach 8 Stunden ohne Abmeldung.</p>
+      <p class="muted small">Die Sitzung endet nach 8 Stunden.</p>
     </form>
   </div>
-</section>
 
-<section class="band" aria-labelledby="how-h">
-  <h2 id="how-h">So arbeiten Sie damit</h2>
-  <p class="intro">Ein Durchgang dauert so lange, wie Sie für die Fälle brauchen, die das System nicht beweisen kann. Alles andere ist schon gebucht.</p>
-  <ol class="how">
-    <li><h3>Rechnung hochladen</h3><p>Im Eingang als Datei oder, am Telefon, als Foto. Die Prüfung läuft sofort.</p></li>
-    <li><h3>Prüfliste öffnen</h3><p>Jeder Fall nennt seinen Grund in Worten und mit der Meldung der Regel.</p></li>
-    <li><h3>Assistent fragen</h3><p>Er schlägt eine Aktion vor, belegt sie mit Regeltexten und entwirft die E-Mail an den Lieferanten.</p></li>
-    <li><h3>Entscheiden</h3><p>Freigeben, Korrigieren oder Ablehnen. Gebucht wird erst nach Ihrem Klick.</p></li>
-  </ol>
-</section>
-
-<section class="band" aria-label="Woher jeder Wert kommt und Grenzen">
-  <div class="two">
-    <div class="card stack">
-      <h2>Jeder Wert zeigt, woher er kommt</h2>
-      <p class="muted">Bei XML das Element der Norm (BT-Nummer), bei PDF und Scan die Stelle auf der Seite, gelb markiert, mit der Sicherheit des Lesens. So prüfen Sie einen Wert mit einem Blick, statt die Rechnung neu zu lesen.</p>
-      <div class="row"><span class="chip ok"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg>Automatisch gebucht</span><span class="chip warn"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1.5l5.5 5.5L7 12.5 1.5 7z"></path></svg>Zu prüfen</span><span class="chip bad"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3v5M7 10.5v.5"></path></svg>Fehler</span></div>
+  <figure class="scene" aria-label="Beispiel: eine Rechnung mit den gelesenen Stellen gelb markiert, davor das Ergebnis der Prüfung">
+    <div class="sheet3d">
+      <span class="paper">
+        <sc-for list="{{page}}" as="q" hint-placeholder-count="20">
+          <span class="{{q.cls}}" style="{{q.pos}}">{{q.text}}<sc-for list="{{q.cells}}" as="c" hint-placeholder-count="0"><span class="{{c.cls}}">{{c.t}}</span></sc-for></span>
+        </sc-for>
+        <span class="hl soft" style="top: 4.2%; left: 5%; width: 46%; height: 3.8%"></span>
+        <span class="hl soft" style="top: 14.4%; left: 55%; width: 40%; height: 3.2%"></span>
+        <span class="hl soft" style="top: 22.2%; left: 55%; width: 37%; height: 3.2%"></span>
+        <span class="hl" style="top: 41.4%; left: 70%; width: 12%; height: 3.2%"></span>
+        <span class="hl soft" style="top: 54.8%; left: 55%; width: 40%; height: 3.4%"></span>
+      </span>
     </div>
-    <div class="card stack">
-      <h2>Grenzen</h2>
-      <ul class="limits">
-        <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 2l7.5 13h-15z"></path><path d="M9 7v3.5M9 13v.5"></path></svg><span>Nur Beispieldaten: alle Firmen, IBAN und USt-IdNr. sind erfunden.</span></li>
-        <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 2l7.5 13h-15z"></path><path d="M9 7v3.5M9 13v.5"></path></svg><span>Der Assistent schlägt nur vor. Regeln entscheiden, Personen buchen.</span></li>
-        <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 2l7.5 13h-15z"></path><path d="M9 7v3.5M9 13v.5"></path></svg><span>E-Mails an Lieferanten sind Entwürfe. Das System versendet nichts.</span></li>
-        <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 2l7.5 13h-15z"></path><path d="M9 7v3.5M9 13v.5"></path></svg><span>Aus PDF, Scan und Foto liest das System unsicherer als aus XML; unsichere Felder gehen zur Prüfung.</span></li>
-      </ul>
+    <div class="slip">
+      <div class="row between"><strong>RE-2026-0412</strong><span class="tag review"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1.5l5.5 5.5L7 12.5 1.5 7z"></path></svg>Zu prüfen</span></div>
+      <dl>
+        <dt>Lieferant</dt><dd>Muster Bürobedarf GmbH</dd>
+        <dt>Bestellung</dt><dd>PO-2026-0117</dd>
+        <dt>Brutto</dt><dd>533,12 €</dd>
+        <dt>Konto</dt><dd>4930 Bürobedarf</dd>
+      </dl>
+      <p class="small">Der Stückpreis liegt 6,7 % über der Bestellung; erlaubt sind 2 %.</p>
+    </div>
+  </figure>
+</section>
+
+<section class="band rule" id="ablauf" aria-labelledby="flow-h">
+  <h2 id="flow-h">Was mit einer Rechnung passiert</h2>
+  <p class="intro">Sie laden eine Rechnung hoch. Wenige Sekunden später ist sie gebucht oder wartet in der Prüfliste, und Sie sehen, warum.</p>
+  <ol class="flow">
+    <li><h3>Format erkennen</h3><p>Am Inhalt, nicht am Dateinamen: XRechnung als UBL oder CII, ZUGFeRD, PDF oder ein Bild als PNG, JPEG oder TIFF, bis 10 MB.</p></li>
+    <li><h3>Felder lesen</h3><p>Aus XML die Elemente der Norm, aus PDF und Scan den Text der Seite. Jeder Wert behält seine Fundstelle: die BT-Nummer oder die Stelle auf der Seite.</p></li>
+    <li><h3>Prüfen</h3><p>Pflichtangaben nach § 14 UStG, Rechnen und Steuer, Bestellung und Wareneingang, Bankverbindung, bekannte Lieferanten und Doppelte. Eine XRechnung geht zusätzlich durch den KoSIT-Validator.</p></li>
+    <li><h3>Entscheiden</h3><p>Regeln entscheiden. Ein Modell schlägt nur das Konto vor, und nur ein sicherer Vorschlag darf ohne Person gebucht werden.</p></li>
+  </ol>
+  <div class="ends">
+    <p><span class="tag ok"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg>Automatisch gebucht</span><span>wenn jede Prüfung besteht und der Kontovorschlag sicher ist.</span></p>
+    <p><span class="tag review"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1.5l5.5 5.5L7 12.5 1.5 7z"></path></svg>Zu prüfen</span><span>wenn etwas offen ist. Die Rechnung wartet mit dem Grund, bis eine Person entscheidet.</span></p>
+  </div>
+</section>
+
+<section class="band rule" aria-labelledby="start-h">
+  <div class="cols2">
+    <div>
+      <h2 id="start-h" class="h2">So fangen Sie an</h2>
+      <ol class="todo">
+        <li>Melden Sie sich mit dem Konto an, das Ihnen die Administration gegeben hat.</li>
+        <li>Laden Sie im Eingang eine Rechnung hoch, als Datei oder am Telefon als Foto.</li>
+        <li>Öffnen Sie die Prüfliste. Jeder Fall nennt seinen Grund. Lesen Sie ihn, fragen Sie bei Bedarf den Assistenten und entscheiden Sie.</li>
+        <li>Gebucht wird erst nach Ihrer Entscheidung. An Lieferanten versendet das System nichts; E-Mails sind Entwürfe zum Kopieren.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Wer was darf</h3>
+      <div class="scroll">
+        <table class="t roles">
+          <thead><tr><th scope="col">Aufgabe</th><th scope="col">Sachbearbeitung</th><th scope="col">Freigabe</th></tr></thead>
+          <tbody>
+            <sc-for list="{{roles}}" as="r" hint-placeholder-count="4">
+              <tr><th scope="row">{{r.task}}</th>
+                <td class="c"><sc-if value="{{r.clerk}}" hint-placeholder-val="{{ true }}"><span class="yes"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg>ja</span></sc-if><sc-if value="{{r.notClerk}}" hint-placeholder-val="{{ false }}"><span class="no">nein</span></sc-if></td>
+                <td class="c"><span class="yes"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg>ja</span></td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </section>
+
+<section class="band rule" aria-labelledby="lim-h">
+  <h2 id="lim-h">Grenzen</h2>
+  <ul class="limits">
+    <li>Nur Beispieldaten: alle Firmen, IBAN und USt-IdNr. sind erfunden.</li>
+    <li>Der Assistent schlägt vor und belegt mit Regeltexten. Regeln entscheiden, Personen buchen.</li>
+    <li>Aus PDF, Scan und Foto liest das System unsicherer als aus XML. Unsichere Felder gehen zur Prüfung.</li>
+    <li>Eine geänderte Bankverbindung bestätigen Sie immer über einen bekannten Kontakt, nie über Angaben auf der Rechnung.</li>
+  </ul>
+</section>
+
+<section class="inv" id="projekt" aria-labelledby="proj-h">
+  <div class="band">
+    <h2 id="proj-h">Über das Projekt</h2>
+    <p class="intro">Für Recruiter und alle, die wissen wollen, wie das System gebaut ist. Rechnungseingang ist ein Portfolio-Projekt von <span class="ph">Name</span> im Masterstudium <span class="ph">Studiengang, Hochschule</span>: eine Kreditoren-Pipeline für deutsche E-Rechnungen, von der Datei bis zur Buchung.</p>
+
+    <div class="figs">
+      <div class="fig"><b>75 von 484</b><span>Testrechnungen ohne Person gebucht, keine davon falsch</span><small>15,5 % des Testsatzes. Fehlerrisiko höchstens 4 % (obere 95-%-Grenze). reports/metrics.json</small></div>
+      <div class="fig"><b>0,82</b><span>Macro-F1 des Kontovorschlags auf 1.006 Testpositionen</span><small>Gemessen an Lieferanten, die das Modell nie gesehen hat. Das Embedding-Modell kam auf 0,80. reports/gl_coder.json</small></div>
+      <div class="fig"><b>25 von 32</b><span>Prüffällen des Assistenten bestanden</span><small>Aktion richtig in 91 % der Fälle; „immer an eine Person geben“ schafft 22 %. reports/agent_eval.json</small></div>
+    </div>
+    <p class="small muted gap">Alle Rechnungen sind synthetisch. Die Antworten der Sprachmodelle wurden einmal aufgezeichnet und für die Messung wiedergegeben; der KoSIT-Validator lief live. Die Seite liest diese Zahlen aus reports/, keine ist von Hand getippt.</p>
+
+    <div class="cols2 gap">
+      <div class="stack">
+        <h3>Aufbau</h3>
+        <dl class="facts">
+          <div><dt>Lesen</dt><dd>XML mit lxml; PDF und Scan mit pdfplumber und Tesseract, die Felder dann von einem Sprachmodell, jedes mit Fundstelle.</dd></div>
+          <div><dt>Prüfen</dt><dd>Regeln in Python für § 14 UStG, Rechnen, Bestellung, Bankverbindung und Doppelte; XRechnung zusätzlich gegen den KoSIT-Validator.</dd></div>
+          <div><dt>Kontieren</dt><dd>SKR03-Konto mit TF-IDF und logistischer Regression; gebucht wird nur über einer Schwelle, die auf Validierungsdaten gewählt wurde.</dd></div>
+          <div><dt>Assistent</dt><dd>LangGraph mit Guardrail; Regeltexte kommen per Vektorsuche aus pgvector (RAG).</dd></div>
+          <div><dt>Oberfläche</dt><dd>FastAPI, Jinja2 und htmx, ohne Build-Schritt und ohne Skript im HTML.</dd></div>
+          <div><dt>Betrieb</dt><dd>PostgreSQL, Docker Compose, MLflow und Prometheus; Tests mit pytest, die Oberfläche mit Playwright.</dd></div>
+        </dl>
+      </div>
+      <div class="stack">
+        <h3>Ein Vorschlag, wie ihn der Guardrail sieht</h3>
+        <pre class="code">{{proposal}}</pre>
+        <p class="small muted">Fall bank_details_changed aus reports/agent_eval.json, ohne den Erklärungstext. Das Modell schlug eine Aktion vor, die es nicht belegen konnte; der Guardrail machte daraus „an eine Person geben“.</p>
+      </div>
+    </div>
+
+    <h3 class="gap">Entscheidungen, die das Projekt trägt</h3>
+    <ul class="choices">
+      <li><strong>Regeln entscheiden, Modelle lesen und erklären.</strong><p>Eine Buchung muss sich begründen lassen. Eine Regel nennt ihren Grund, ein Modell nicht.</p></li>
+      <li><strong>Schwellen auf Validierung gewählt, auf Test berichtet.</strong><p>So zeigt der Testsatz, was die Schwellen bei neuen Rechnungen tun, nicht was sie gelernt haben.</p></li>
+      <li><strong>Der Assistent schlägt nur vor.</strong><p>Kann er einen Vorschlag nicht belegen, gibt der Guardrail den Fall an eine Person.</p></li>
+      <li><strong>Jeder Wert zeigt seine Fundstelle.</strong><p>Die BT-Nummer bei XML, die markierte Stelle bei PDF und Scan. Prüfen heißt hinsehen, nicht neu lesen.</p></li>
+    </ul>
+
+    <div class="row gap">
+      <a class="btn primary" href="#projekt">Code ansehen</a>
+      <a class="btn" href="#projekt">README lesen</a>
+      <a class="btn" href="#projekt">Entwurfsnotizen lesen</a>
+    </div>
+    <p class="small muted">Die drei Links zeigen auf das Repository, sobald es öffentlich ist. Gestrichelt unterstrichen: setzt der Eigentümer ein.</p>
+  </div>
+</section>
+</main>
 
 <footer class="foot">
   <div class="in">
-    <span>einvoice-agent · Projekt mit Beispieldaten</span>
-    <span>Lädt keine fremden Dateien: Schriften und Skripte kommen vom eigenen Server.</span>
+    <span>einvoice-agent, ein Projekt mit Beispieldaten.</span>
+    <span>Lädt nur eigene Dateien: keine fremden Schriften, Skripte oder Tracker.</span>
   </div>
 </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"sfx":{"editor":null,"default":""},"$preview":{"width":1280,"height":1600}}'>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"sfx":{"editor":null,"default":""},"$preview":{"width":1280,"height":3900}}'>
 class Component extends DCLogic {
   constructor(p) {
     super(p);
@@ -113,8 +199,40 @@ class Component extends DCLogic {
   }
   renderVals() {
     const s = this.state;
+    // Stand-in for the page image the app serves; positions in percent of the page.
+    const page = [
+      ['q big', 'top: 5%; left: 6%', 'Muster Bürobedarf GmbH'],
+      ['q dim', 'top: 9%; left: 6%', 'Lindenallee 8, 04109 Leipzig'],
+      ['q', 'top: 15%; left: 6%', 'Beispiel Handels GmbH'],
+      ['q', 'top: 17.6%; left: 6%', 'Beispielweg 12'],
+      ['q', 'top: 20.2%; left: 6%', '50667 Köln'],
+      ['q', 'top: 15%; left: 56%', 'Rechnung Nr. RE-2026-0412'],
+      ['q', 'top: 17.6%; left: 56%', 'Datum: 26.10.2026'],
+      ['q', 'top: 20.2%; left: 56%', 'Lieferdatum: 22.10.2026'],
+      ['q', 'top: 22.8%; left: 56%', 'Bestellung: PO-2026-0117'],
+      ['q', 'top: 25.4%; left: 56%', 'USt-IdNr.: DE100000016'],
+      ['q title', 'top: 32%; left: 6%', 'Rechnung'],
+      ['q line h', 'top: 38%', ['Pos.', 'Artikel', 'Menge', 'Preis', 'Betrag']],
+      ['q line', 'top: 42%', ['1', 'Toner schwarz', '4', '112,00', '448,00']],
+      ['q', 'top: 50%; left: 56%', 'Netto'], ['q', 'top: 50%; right: 6%', '448,00 €'],
+      ['q', 'top: 52.6%; left: 56%', 'USt 19 %'], ['q', 'top: 52.6%; right: 6%', '85,12 €'],
+      ['q b', 'top: 55.4%; left: 56%', 'Gesamt'], ['q b', 'top: 55.4%; right: 6%', '533,12 €'],
+      ['q', 'top: 66%; left: 6%', 'Zahlbar bis 25.11.2026 ohne Abzug.'],
+      ['q', 'top: 68.6%; left: 6%', 'IBAN DE89 3704 0044 0532 0130 00'],
+      ['q dim', 'top: 90%; left: 6%', 'Muster Bürobedarf GmbH, Amtsgericht Leipzig'],
+    ].map(([cls, pos, text]) => Array.isArray(text)
+      ? { cls, pos, text: '', cells: text.map((t, i) => ({ cls: 'c' + (i + 1), t })) }
+      : { cls, pos, text, cells: [] });
+    const roles = [
+      ['Rechnung hochladen', true], ['Rechnungen und Prüfungen ansehen', true],
+      ['Assistenten fragen', true], ['Freigeben, korrigieren, ablehnen', false],
+    ].map(([task, clerk]) => ({ task, clerk, notClerk: !clerk }));
+    const proposal = JSON.stringify({
+      action: 'escalate', citations: ['AP-bank-details'], vendor_email_de: null, reasons: ['UNVERIFIABLE_ACTION'],
+    }, null, 2);
     return {
-      appClass: this.props.dark ? 'app dark' : 'app light', sfx: this.props.sfx ?? '',
+      appClass: (this.props.dark ? 'app dark' : 'app light') + ' landing', sfx: this.props.sfx ?? '',
+      page, roles, proposal,
       user: s.user, pw: s.pw, failed: s.failed, signedIn: s.signedIn, notSignedIn: !s.signedIn,
       setUser: (e) => this.setState({ user: e.target.value, failed: false }),
       setPw: (e) => this.setState({ pw: e.target.value, failed: false }),

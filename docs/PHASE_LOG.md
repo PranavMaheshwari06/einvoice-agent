@@ -300,3 +300,19 @@ decision bar margin, badge position). The `impeccable` skill the owner named is 
 the agent-skills front-end skills were used. Not checked: the artboards were not rendered in a
 browser here; OCR on phone photos is an UNVERIFIED line for A6b-2. Result: published privately,
 waiting for the owner's approval (STOP).
+
+## Unit U, second redesign (2026-12-15)
+
+Design only, no code. The owner asked for a more professional look without the 20 patterns of
+a generated design, phone first, a page anyone can use and a section for recruiters. The
+design now has one idea, a paper invoice and a highlighter: yellow is the only accent and marks
+what needs a person's eyes; ink on white, graphite at night; system fonts, ruled tables instead
+of cards. The landing page shows the sample invoice in CSS perspective with the check result in
+front, then how an invoice is handled, how to start, who may do what, the limits and a project
+section with three numbers from `reports/` (75 of 484 test invoices booked without a person,
+none wrong; GL macro-F1 0.82; 25 of 32 agent cases), each with its source file and the replay
+caveat. On the phone nothing is pinned; tapping a field opens a window onto the page under it.
+Checked by reading the source and a scan for the 20 patterns (none left); contrast computed for
+every pair that occurs in light, dark and the project band, all pass after selected rows got an
+ink rule. Not checked: rendering in a browser (A6b-2 gate). Result: published privately
+(version `1797340086-a6ef`), waiting for the owner's approval (STOP).
