@@ -2,7 +2,7 @@
 
 Read this first in every session. Update it before every commit.
 
-Current phase: **A6b-1, not started** (2026-12-05). A0 to A4, R0a, R0b and A6a are done; A5 is
+Current phase: **A6b-1, not started** (2026-12-05; repository audited 2026-12-15, READY). A0 to A4, R0a, R0b and A6a are done; A5 is
 built and reviewed, its `live` box is open. Everything is on `main` (pull request 6, merged).
 Design: `docs/SPEC.md`. History: `docs/PHASE_LOG.md`.
 
@@ -15,6 +15,11 @@ First message: "Start A6b-1 from STATE.md."
 1. First, review what reached `main` without the end-of-phase reviews: the A5 action guardrail
    and the dev stack changes (`git diff adfb85f 6d96d5e -- src deploy .devcontainer tests`).
    Use `/code-review high` and `/security-review`, fix what holds up, then start the phase.
+   A manual read on 2026-12-15 (not the two skills) found no defect in that diff; the points
+   for A6b-1 are under "Audit 2026-12-15" below.
+   Then `/close-unverified` on the `[open: A5]` line (`evaluate.run_gold`): all 254 PDFs and
+   scans have replies since 2026-11-16, so it can close with a test, and then the A3 and A5
+   `live` boxes can be ticked (the extraction-replies line is tagged A9, not A5).
 2. A6b-1: API and security base (SPEC 3.12, 3.14 items 1 to 8 and 10, the `S` rules of item
    11), plus the three API endpoints of answer 2 in `docs/ui/brief.md`.
 3. Early in the phase, the `pip-audit` findings (UNVERIFIED). `pip-audit` is not in the image:
@@ -28,6 +33,33 @@ templates; `docs/ui/prototype/strings.js` becomes one Python dict with the same 
 starts, settle the design skill, Node and a browser: none was in the container on 2026-12-05.
 
 Do not touch: the files under `docs/ui/` until A6b-2.
+
+Owner decisions open before A6b-1 starts (proposed 2026-12-15, nothing changed yet):
+- a real-layout extraction benchmark from the public ZUGFeRD corpus (the embedded XML is the
+  gold, extraction reads only the visible PDF), as a short phase after A6b-2;
+- the agent eval repeated (3 runs of the recording model) and reported as a spread, not one run;
+- `deploy/k8s/` and the kind smoke test dropped from A8 (Compose, Terraform and CI stay);
+- a first README with the architecture and the existing `reports/` numbers at the end of A6b-2
+  instead of A9;
+- the date of the presentation, so the remaining phases can be sized against it.
+
+### Audit 2026-12-15 (for A6b-1)
+ruff clean, 357 unit and 8 integration tests pass, hooks present, no skipped test. The XML parser
+refused a billion-laughs sample (libxml2 amplification limit) and left an external entity
+unresolved, checked by hand; the A6b-1 tests still have to pin both.
+- `agent/graph.py::mcp_tools` hands the whole environment, keys included, to the MCP subprocess;
+  3.14 item 5 replaces it with `agent_database_url` only.
+- `parsing/detect.py::detect_format` parses the PDF and extracts text from every page before any
+  limit applies. The page cap of 3.14 item 4 has to run before detection, not only before OCR.
+- `llm.py`: only the `openai` branch sets `REQUEST_TIMEOUT_SECONDS`; set it on the `ollama` and
+  `anthropic` branches when they are first used (UNVERIFIED line, A6b).
+- `parse_xml` and the extraction validation errors quote invoice text in their messages; the API
+  error handler must log the type and request id only (3.14 item 7).
+- The champion is loaded from MLflow with cloudpickle, so whoever can write to the registry can
+  run code in the API. MLflow has no login and is bound to localhost; name it in
+  `docs/notes/security.md`; A8 bakes the model into the image.
+- Size: 4,398 lines of Python in `src/` (1,151 of them the generator) before the API, UI and
+  monitoring, above the 3-4k aim of the working rules; keep the new modules small.
 
 ## Sessions
 One session per phase; branch naming and base are in the working rules.
@@ -176,6 +208,12 @@ One line each: date, decision, reason.
   To fix: older commits authored by a tool, their trailer lines, and commits under a personal or
   work address instead of the no-reply one. The A9 release gate cannot pass before it. Until
   then local `pre-commit`, `commit-msg` and `pre-push` hooks keep new commits clean.
+
+- 2026-12-15: SPEC 3.12, 5 and 7 brought in line with the 2026-12-04 stack decision: the UI is
+  served by the FastAPI app (no `ui` service in Compose, Kubernetes or Azure), jinja2 joins the
+  `api` extra and the `ui` extra with streamlit goes, both in A6b-2.
+- 2026-12-15: `docs/GUIDE.md` gets a section per phase at the end of each session (working rules
+  and `/check`). Reason: only A6a had one, so R0a, A4 and A5 were missing; they are written now.
 
 ## A5 live findings (L1, 2026-11-12, real e5 index, Gemini free tier)
 - Index: `einvoice db index` stored 55 chunks (§ 14 UStG Absätze, AP policy, BR-DE) in pgvector; the

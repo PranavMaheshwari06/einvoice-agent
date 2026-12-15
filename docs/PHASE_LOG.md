@@ -220,3 +220,18 @@ image gets `gh` and a volume for its login. `pip-audit` found an mlflow and a se
 advisory, neither reachable in this setup; both are raised in A6b-1. The two S4 commits were
 rewritten to the owner's identity on request. Open: whether to commit the extraction replies.
 Result: ruff clean, 357 passed, 8 integration passed.
+
+## Audit before A6b-1 (2026-12-15)
+
+Docs only, no code changed. An audit of the repository before A6b-1: ruff clean, 357 unit and 8
+integration tests pass, the three git hooks are present, no test is skipped. A manual read of the
+A5 guardrail and dev-stack diff that reached `main` without the end-of-phase reviews found no
+defect; the two review skills still run at the start of A6b-1. A billion-laughs sample was refused
+by `parse_xml` and an external entity stayed unresolved (checked by hand, tests come in A6b-1).
+Five points for A6b-1 are listed in `STATE.md` ("Audit 2026-12-15"): the MCP subprocess gets the
+whole environment, PDF text is extracted before any page cap, two LLM branches have no timeout,
+error messages quote invoice text, and the champion is a pickle loaded from an MLflow server
+without a login. The learning guide had no section for R0a, A4 and A5; they are written, and the
+working rules now ask for one per phase. SPEC 3.12, 5 and 7 now match the decided stack (the UI
+is served by the API app). Five proposals wait for the owner, also in `STATE.md`. Result: docs
+only, ruff clean.

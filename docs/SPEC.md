@@ -200,9 +200,10 @@ drafthorse) and validates it with KoSIT. Same code the synthetic generator uses.
 - FastAPI (`api/main.py`): `POST /invoices` (upload, runs the pipeline), `GET /invoices/{id}`,
   `GET /reviews`, `POST /reviews/{id}/agent`, `POST /proposals/{id}/approve`,
   `POST /proposals/{id}/correct`, `GET /health`, `GET /metrics`.
-- Web UI, German and English (UI strings in one dict, language toggle). Streamlit is the
-  placeholder in this SPEC; the stack is decided in A6a after the owner reviews a prototype
-  (candidate: FastAPI + Jinja2 + HTMX, no Node build). Screens: inbox; invoice view with the
+- Web UI, German and English (UI strings in one dict, language toggle), served by the same
+  FastAPI app: Jinja2 templates and HTMX, motion from CSS and the View Transitions API, no Node
+  build (owner decision at the A6a review, 2026-12-04; brief and answers in `docs/ui/brief.md`).
+  Screens: inbox; invoice view with the
   PDF page next to the extracted fields, each field showing its evidence and confidence; check
   results; review queue with the agent's proposal, citations, optional German vendor email,
   and Approve / Correct / Reject.
@@ -287,8 +288,9 @@ Pin with `~=` to the version pip resolves in A0.
   mlflow, sentence-transformers, matplotlib
 - agent extra: langgraph, langchain-core, langchain-openai, langchain-anthropic, mcp,
   langchain-mcp-adapters
-- api extra: fastapi, uvicorn, prometheus-client, python-multipart
-- ui extra: streamlit
+- api extra: fastapi, uvicorn, prometheus-client, python-multipart, jinja2 (added with the
+  templates in A6b-2; htmx is a vendored static file, not a package)
+- ui extra: streamlit, removed in A6b-2 together with the extra (decided at the A6a review)
 - dev extra: pytest, ruff
 
 Not used, on purpose: an ORM, Airflow, Celery/queues, TensorFlow, a drift library, a vector
@@ -308,12 +310,14 @@ Unique constraint on (seller_vat_id, invoice_number) backs the duplicate rule.
   stack stays up when the editor closes; the editor starts `dev`, `postgres` and `validator`
   only.
 - One Docker image `einvoice-app` (`deploy/docker/Dockerfile`, python slim, CPU-only torch wheels),
-  built by the `dev` service and reused by mlflow, api, ui and jobs with different commands; a second small image for the KoSIT validator
+  built by the `dev` service and reused by mlflow, api (which also serves the UI) and jobs with
+  different commands; a second small image for the KoSIT validator
   (`deploy/docker/validator.Dockerfile`, Temurin JRE, daemon on port 8081).
 - `deploy/compose.yaml`: dev, postgres (pgvector/pgvector), validator from R0a; mlflow from A4;
-  api from A6b-1, ui from A6b-2; prometheus, grafana from A7. Services sit in profiles (`core`, `ml`, `obs`)
+  api from A6b-1 (the UI of A6b-2 is served by it, no separate service); prometheus, grafana
+  from A7. Services sit in profiles (`core`, `ml`, `obs`)
   so a laptop with 6 GB RAM runs only what a phase needs.
-- `deploy/k8s/` (kustomize): postgres StatefulSet + PVC, validator, mlflow, api, ui
+- `deploy/k8s/` (kustomize): postgres StatefulSet + PVC, validator, mlflow, api
   Deployments and Services, drift CronJob (daily), Prometheus and Grafana (plain manifests),
   Secret for DB password created by the user (`kubectl create secret ...`, never in git).
 - `.github/workflows/ci.yml`: `on: workflow_dispatch` only until A9. Jobs: ruff + unit
@@ -321,7 +325,7 @@ Unique constraint on (seller_vat_id, invoice_number) backs the duplicate rule.
   chosen thresholds or coverage drops below `reports/baseline.json`); build and push image to
   GHCR (main only); kind smoke test (create cluster, `kubectl apply -k`, wait, curl `/health`).
 - `deploy/terraform/` (Azure): resource group, Container Apps environment, container apps
-  for api, ui, validator (images from GHCR, scale to zero), PostgreSQL Flexible Server B1ms
+  for api (with the UI) and validator (images from GHCR, scale to zero), PostgreSQL Flexible Server B1ms
   with the `vector` extension allowed, and `azurerm_consumption_budget_resource_group` with
   an email alert. MLflow stays local; the champion model is baked into the image at build.
 
