@@ -1,47 +1,35 @@
 # Build state
 
-Read this first in every session. Update it before every commit.
+Read this first in every chat. Update it before every commit.
 
-Current phase: **A6b-1, not started** (2026-12-05; repository audited 2026-12-15, READY). A0 to A4, R0a, R0b and A6a are done; A5 is
-built and reviewed, its `live` box is open. Everything is on `main` (pull request 6, merged).
-Design: `docs/SPEC.md`. History: `docs/PHASE_LOG.md`.
+Current unit: **A6b-1.1, not started** (plan of 2026-12-15; repository audited the same day,
+READY). A0 to A4, R0a, R0b and A6a are done; A5 is built and reviewed, its `live` box is open.
+Everything up to A6a is on `main` (pull request 6, merged). Design: `docs/SPEC.md`. History:
+`docs/PHASE_LOG.md`.
 
 ## Next session
-Dev container. Branch `pranav/a6b1-api-security` (exists, started from `origin/main`):
-`git fetch origin`, `git switch pranav/a6b1-api-security`.
+New chat in the dev container. Paste: `/build A6b-1.1`
 
-First message: "Start A6b-1 from STATE.md."
+Branch `pranav/a6b1-api-security` (exists, started from `origin/main`): `git fetch origin`,
+`git switch pranav/a6b1-api-security`.
 
-1. First, review what reached `main` without the end-of-phase reviews: the A5 action guardrail
-   and the dev stack changes (`git diff adfb85f 6d96d5e -- src deploy .devcontainer tests`).
-   Use `/code-review high` and `/security-review`, fix what holds up, then start the phase.
-   A manual read on 2026-12-15 (not the two skills) found no defect in that diff; the points
-   for A6b-1 are under "Audit 2026-12-15" below.
-   Then `/close-unverified` on the `[open: A5]` line (`evaluate.run_gold`): all 254 PDFs and
-   scans have replies since 2026-11-16, so it can close with a test, and then the A3 and A5
-   `live` boxes can be ticked (the extraction-replies line is tagged A9, not A5).
-2. A6b-1: API and security base (SPEC 3.12, 3.14 items 1 to 8 and 10, the `S` rules of item
-   11), plus the three API endpoints of answer 2 in `docs/ui/brief.md`.
-3. Early in the phase, the `pip-audit` findings (UNVERIFIED). `pip-audit` is not in the image:
-   run it from a throwaway venv. `make lock` and `make up` run on the host, so the owner runs
-   them.
-4. STOP: the owner reads the LLM data-flow table.
+A6b-1.1 does, in this order:
+1. `/code-review high` and `/security-review` on what reached `main` without the end-of-phase
+   reviews (`git diff adfb85f 6d96d5e -- src deploy .devcontainer tests`); fix what holds up. A
+   manual read on 2026-12-15 found no defect there.
+2. `/close-unverified` on the `[open: A5]` line (`evaluate.run_gold`): all 254 PDFs and scans
+   have replies since 2026-11-16, so it closes with a test; then tick the A3 and A5 `live` boxes
+   (the extraction-replies line is tagged A9, not A5).
+3. `pip-audit` on `requirements.lock` from a throwaway venv (not in the image); the owner runs
+   `make lock` and `make up` on the host for the mlflow and setuptools versions.
+4. Migrations for `users`, `sessions`, `audit_log`, `invoice_files`, the roles and grants (SPEC
+   3.14 items 1, 2, 5, 10), the persistence functions in `db/db.py`, and the grant tests.
 
-Later, A6b-2 (UI) on `pranav/a6b2-ui`: brief and owner answers in `docs/ui/brief.md`. FastAPI,
-Jinja2 and HTMX; motion in static files only (SPEC 3.14 item 3); the screens of the prototype as
-templates; `docs/ui/prototype/strings.js` becomes one Python dict with the same keys. Before it
-starts, settle the design skill, Node and a browser: none was in the container on 2026-12-05.
+Unit U (the UI design artifact) can run in its own chat at any time before A6b-2.1. Paste:
+`/build U`. The owner comments on the artifact; the approval is recorded here and in
+`docs/ui/brief.md`.
 
-Do not touch: the files under `docs/ui/` until A6b-2.
-
-Owner decisions open before A6b-1 starts (proposed 2026-12-15, nothing changed yet):
-- a real-layout extraction benchmark from the public ZUGFeRD corpus (the embedded XML is the
-  gold, extraction reads only the visible PDF), as a short phase after A6b-2;
-- the agent eval repeated (3 runs of the recording model) and reported as a spread, not one run;
-- `deploy/k8s/` and the kind smoke test dropped from A8 (Compose, Terraform and CI stay);
-- a first README with the architecture and the existing `reports/` numbers at the end of A6b-2
-  instead of A9;
-- the date of the presentation, so the remaining phases can be sized against it.
+Do not touch: the files under `docs/ui/` until unit U or A6b-2.1.
 
 ### Audit 2026-12-15 (for A6b-1)
 ruff clean, 357 unit and 8 integration tests pass, hooks present, no skipped test. The XML parser
@@ -61,15 +49,28 @@ unresolved, checked by hand; the A6b-1 tests still have to pin both.
 - Size: 4,398 lines of Python in `src/` (1,151 of them the generator) before the API, UI and
   monitoring, above the 3-4k aim of the working rules; keep the new modules small.
 
-## Sessions
-One session per phase; branch naming and base are in the working rules.
+## Units
+One chat per unit (owner decision 2026-12-15). Each unit runs the full quality gate on its diff,
+updates the files of the end-of-unit list in the working rules, pushes, and ends with the paste
+prompt of the next unit. A unit that outgrows one chat is split at a commit boundary into `.a`
+and `.b` here. A phase box is ticked when its last unit passes.
 
-| Session | Phase | Branch |
-|---|---|---|
-| done | setup, R0a, R0b, A4, A5, A6a | merged into `main` |
-| next | A6b-1 | `pranav/a6b1-api-security` |
-| then | A6b-2, A7, A8, A9 | `pranav/<phase>-<topic>` |
-| after A9, before public | history cleanup (decision log 2026-12-05) | |
+| Unit | Status | Branch | Builds | Ends with |
+|---|---|---|---|---|
+| 0 | done 2026-12-15 | `pranav/a6b1-api-security` | plan written into SPEC, STATE, working rules and commands | prompt for A6b-1.1 |
+| U | open | none (hosted design page) | UI design artifact with motion and depth, from `docs/ui/brief.md`, `strings.js` and `data.js`; owner comments and approves | approval date and link here and in `docs/ui/brief.md` |
+| A6b-1.1 | next | `pranav/a6b1-api-security` | old-diff reviews, `[open: A5]` closed, A3 and A5 live ticked, `pip-audit`; migrations (users, sessions, audit_log, invoice_files, roles and grants), persistence in `db/db.py`, grant tests | integration green |
+| A6b-1.2 | open | same | `api/main.py` with the endpoints of 3.12 and brief answer 2; login, sessions, roles; CSRF and Origin check; headers; error handler; upload checks with the page cap before `detect_format`; `einvoice user add` | upload, review, approve through the API with a login against Compose Postgres |
+| A6b-1.3 | open | same | agent read-only role and MCP environment, LLM timeouts, no invoice text in logs, hostile-PDF fixtures and the two injection tests, live write-up, `docs/notes/security.md` with the data-flow table (corpus row included), phase reviews | STOP: owner reads the table; A6b-1 box |
+| A6b-2.1 | open | `pranav/a6b2-ui` | templates and static files from the approved artifact, strings dict, vendored htmx, streamlit and the `ui` extra out, jinja2 and playwright in (owner: `make lock`, `make up`) | every screen works in the app |
+| A6b-2.2 | open | same | Playwright UI gate of 3.12; `README.md` draft | STOP: owner tries 5 cases; A6b-2 box |
+| E1.1 | open | `pranav/e1-real-layout` | `benchmark.py` and `einvoice benchmark` (SPEC 4.2): screen, text and scan inputs, recording, metrics, regex baseline, synthetic side by side, testsuite against KoSIT, `reports/real_layout.json` with its replay test | report checked for plausibility and leakage |
+| E1.2 | open | same | model probe, two more agent recordings, `reports/agent_eval_runs.json`; README numbers updated | E1 box |
+| A7 | open | `pranav/a7-monitoring` | `/metrics`, `ml/drift.py`, `einvoice drift`, `einvoice retrain`, Prometheus and Grafana in Compose | Grafana live, a drift row written |
+| A8 | open | `pranav/a8-infra` | full Dockerfiles, Compose with api, CI dispatch-only with the Compose smoke test, Terraform for Azure, 3.14 items 4, 5, 8, 9 | STOP before the first GHCR push |
+| A9.1 | open | `pranav/a9-ship` | CI on push and PR with the eval gates, Azure demo | STOP before Azure (owner sets a budget) |
+| A9.2 | open | same | final README, demo GIF, `docs/RELEASE_CHECKLIST.md`, release gate | STOP: sign-off; go-ahead for the history rewrite |
+| after A9.2 | open | | history cleanup before the repository is public (decision log 2026-12-05) | |
 
 ## Phases
 From A6a on a phase has one box, ticked when its code, unit tests, live checks and integration
@@ -86,10 +87,11 @@ real service.
 - [ ] A5 Agent: [x] build (S3), [ ] live (L1: recordings done; owner review done 2026-12-05; extraction replies stay local, UNVERIFIED line to A9)
 - [x] A6a UI design: [x] prototype built (S4), [x] owner approval (2026-12-04, answers in `docs/ui/brief.md`)
 - [ ] A6b-1 API and security base (STOP: the owner reads the LLM data-flow table)
-- [ ] A6b-2 UI (STOP: the owner tries 5 cases)
+- [ ] A6b-2 UI and first README (STOP: the owner tries 5 cases)
+- [ ] E1 Real-layout benchmark and agent repeat runs
 - [ ] A7 Monitoring
-- [ ] A8 Infra
-- [ ] A9 Ship: CI, Azure, release gate, README (STOPs)
+- [ ] A8 Infra (no Kubernetes; STOP before the first GHCR push)
+- [ ] A9 Ship: CI, Azure, release gate, final README, demo GIF (STOPs)
 
 ## R0b findings (from the audit before S1)
 1. `config.py` had no key or base-URL fields and an MLflow default the library refuses. Done in S1.
@@ -212,6 +214,35 @@ One line each: date, decision, reason.
 - 2026-12-15: SPEC 3.12, 5 and 7 brought in line with the 2026-12-04 stack decision: the UI is
   served by the FastAPI app (no `ui` service in Compose, Kubernetes or Azure), jinja2 joins the
   `api` extra and the `ui` extra with streamlit goes, both in A6b-2.
+- 2026-12-15: Owner: the rest of the build runs as units, one chat each (Units table above). Each
+  unit runs the full quality gate on its diff, updates every affected file and ends with the
+  paste prompt of the next unit. Reason: one long session per phase degrades the context; a
+  fresh chat that starts from this file keeps the same rules and quality.
+- 2026-12-15: Owner: phase E1 "Real-layout benchmark" added (SPEC 4.2). The public ZUGFeRD corpus
+  PDFs with embedded CII are the gold for extraction from the visible page, text and scan path,
+  and the XRechnung testsuite checks the rules against KoSIT. Reason: every number so far comes
+  from synthetic invoices of three layouts; SPEC 4 already named the corpus as real-layout gold
+  and it was never used. Checked 2026-12-15: 104 such PDFs parse, 14 distinct sellers (38 files
+  are variants of one sample), the XML invoice number is on the visible page in 102 and the gross
+  in 103.
+- 2026-12-15: Owner: the public corpus files of SPEC 4.2 may go to the hosted model after a
+  personal-data screen; the replies are committed so CI replays them. The rule "only synthetic
+  data goes to a hosted LLM" now reads "synthetic data and screened public corpus files".
+- 2026-12-15: Owner: the agent eval is recorded three times (the 2026-11-12 run plus two) and
+  reported as a spread with the cases passed in all three. Reason: the model is not
+  deterministic; an unpaced probe passed 21 of 32 where the recorded run passed 25.
+- 2026-12-15: Owner: `deploy/k8s/` and the kind smoke test are dropped; CI gets a Compose smoke
+  test instead. Reason: Compose and Azure Container Apps cover the local stack and the demo, and
+  the owner shows Kubernetes in other projects.
+- 2026-12-15: Owner: a first `README.md` is written at the end of A6b-2, not in A9. Reason: a
+  visitor judges the repository by its README; numbers in it still come only from `reports/`.
+- 2026-12-15: Owner: before the templates, a design artifact (a hosted interactive page, unit U) with motion
+  and depth is reviewed and commented on by the owner; once approved it replaces the A6a
+  prototype as design source. Its motion is rebuilt under the CSP (SPEC 3.14 item 3). The
+  `impeccable` skill is not used.
+- 2026-12-15: Owner: the UI gate of SPEC 3.12 runs with Playwright for Python and headless
+  Chromium (dev extra, Chromium in the image), as integration tests; it also records the A9 demo
+  GIF. Reason: the gate can be run again after every change, and the container had no browser.
 - 2026-12-15: `docs/GUIDE.md` gets a section per phase at the end of each session (working rules
   and `/check`). Reason: only A6a had one, so R0a, A4 and A5 were missing; they are written now.
 

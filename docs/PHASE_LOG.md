@@ -235,3 +235,18 @@ without a login. The learning guide had no section for R0a, A4 and A5; they are 
 working rules now ask for one per phase. SPEC 3.12, 5 and 7 now match the decided stack (the UI
 is served by the API app). Five proposals wait for the owner, also in `STATE.md`. Result: docs
 only, ruff clean.
+
+## Unit 0, plan of the remaining work (2026-12-15)
+
+Docs only. The owner accepted the four proposals of the audit and chose how the rest is built:
+one unit per chat, each running the full quality gate, updating every file it made stale and
+ending with the prompt for the next chat (Units table in `STATE.md`). New phase E1 (SPEC 4.2):
+the public ZUGFeRD corpus PDFs, whose embedded XML is the gold, test extraction from the visible
+page on real layouts, and the XRechnung testsuite tests the rules against KoSIT. A read-only
+check found 104 usable PDFs from 14 sellers; the XML invoice number is on the visible page in 102
+and the gross in 103, so the gold matches what a reader sees. These public files may go to the
+hosted model after a personal-data screen. The agent eval gets two more recordings, Kubernetes
+and the kind test are dropped, a first README comes after the UI, the UI design is reviewed as an
+artifact before the templates (unit U), and the browser gate uses Playwright. SPEC 2, 3.12,
+3.14, 4.2, 5, 7 and 8, the working rules and the commands were updated to match. Result: docs
+only, ruff clean. Next: `/build A6b-1.1`, and unit U in its own chat.

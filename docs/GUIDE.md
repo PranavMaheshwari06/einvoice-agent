@@ -44,6 +44,18 @@ person with the reasons. Models read and explain; rules decide.
 See the quick start in `README.md`. `make check` runs lint and the unit tests. Integration
 tests need the services from `deploy/compose.yaml` (added in phase R0a).
 
+## How the build continues
+
+The remaining work is split into units, listed in the Units table of `STATE.md`. One chat
+builds one unit, runs every check on it, updates the docs it made stale, pushes, and prints the
+prompt for the next chat, for example `/build A6b-1.2`. I open a new chat and paste it; the new
+chat starts from `STATE.md`, so nothing depends on the old conversation.
+
+What is still to come and why: the API with login and the security base (A6b-1); the UI, first
+reviewed as a design artifact, then built and checked in a real browser, plus a first README
+(A6b-2); a benchmark on public real-layout invoices, because every number so far comes from my
+synthetic generator (E1); monitoring (A7); Docker, CI and an Azure demo (A8, A9).
+
 ## Sections added by later phases
 
 Each phase appends a short section here: what was added, how to run it, what to look at.
