@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rechnung RE-2026-0412</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/fc6b9bb51744ed957676b102f799ea33">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{appClass}}">
+<header class="topbar">
+  <div class="in">
+    <a class="brand" href="Inbox{{sfx}}.dc.html" aria-label="Rechnungseingang, zum Eingang">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="12" width="16" height="6" fill="#ffdf3d"></rect><path d="M7 3h10l5 5v17H7z" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M17 3v5h5M10 21h9" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+      <span class="word">Rechnungseingang</span>
+    </a>
+    <nav class="appnav" aria-label="Hauptnavigation">
+      <a href="Inbox{{sfx}}.dc.html" aria-current="{{navInbox}}"><span>Eingang</span></a>
+      <a href="Review{{sfx}}.dc.html" aria-current="{{navReview}}"><span>Prüfliste</span><span class="badge" aria-label="{{openCount}} offen">{{openCount}}</span></a>
+    </nav>
+    <div class="acct">
+      <span class="who">{{who}}</span>
+      <button class="tbtn" type="button" lang="en">English</button>
+      <a class="tbtn" href="Main{{sfx}}.dc.html">Abmelden</a>
+    </div>
+    <details class="menu">
+      <summary aria-label="Menü"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h14M4 11h14M4 16h14"></path></svg></summary>
+      <div class="pop">
+        <span class="who">Angemeldet als {{who}}</span>
+        <button type="button" lang="en">English</button>
+        <a href="Main{{sfx}}.dc.html">Abmelden</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main class="page">
+  <a class="back" href="Inbox{{sfx}}.dc.html"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg>Eingang</a>
+  <div class="pagehead">
+    <div>
+      <div class="row"><h1>RE-2026-0412</h1><span class="tag review"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1.5l5.5 5.5L7 12.5 1.5 7z"></path></svg>Zu prüfen</span></div>
+      <p class="sub">Muster Bürobedarf GmbH, PDF, eingegangen am 28.10.2026, 533,12 €</p>
+    </div>
+    <a class="btn primary" href="Review{{sfx}}.dc.html">In der Prüfliste entscheiden</a>
+  </div>
+
+  <div class="note" role="note">
+    <div class="grow">
+      <strong>Zur Prüfung, weil der Stückpreis 6,7 % über der Bestellung liegt.</strong>
+      <span class="small">Erlaubt sind 2 %. Den Abgleich mit PO-2026-0117 sehen Sie unter „Prüfungen“; entscheiden Sie dann in der Prüfliste.</span>
+    </div>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="Ansicht" data-tab="{{tab}}">
+    <button type="button" role="tab" aria-selected="{{onFields}}" onClick="{{showFields}}">Felder</button>
+    <button type="button" role="tab" aria-selected="{{onChecks}}" onClick="{{showChecks}}">Prüfungen</button>
+    <span class="ind" aria-hidden="true"></span>
+  </div>
+
+  <sc-if value="{{onFields}}" hint-placeholder-val="{{ true }}">
+  <div class="split" role="tabpanel" aria-label="Felder">
+    <section class="doc" aria-labelledby="doc-h">
+      <div class="row between"><h2 id="doc-h" class="small">Seite 1 von 1</h2><span class="muted small">Gelb: die Stelle des gewählten Felds</span></div>
+      <div class="page-view">
+        <span class="paper" role="img" aria-label="Seite 1 der Rechnung RE-2026-0412; markiert: {{selLabel}}">
+          <sc-for list="{{page}}" as="q" hint-placeholder-count="20">
+            <span class="{{q.cls}}" style="{{q.pos}}">{{q.text}}<sc-for list="{{q.cells}}" as="c" hint-placeholder-count="0"><span class="{{c.cls}}">{{c.t}}</span></sc-for></span>
+          </sc-for>
+          <span class="hl" style="{{hlStyle}}"></span>
+        </span>
+      </div>
+    </section>
+
+    <section class="stack" aria-label="Gelesene Felder">
+      <p class="muted">Tippen Sie auf ein Feld. Seine Stelle auf der Seite wird gelb markiert. Rechts steht, wie sicher es gelesen wurde.</p>
+      <div>
+        <sc-for list="{{groups}}" as="g" hint-placeholder-count="3">
+          <div class="fgroup">
+            <h3>{{g.title}}</h3>
+            <sc-for list="{{g.fields}}" as="f" hint-placeholder-count="4">
+              <div>
+                <button type="button" class="fld" aria-pressed="{{f.on}}" onClick="{{f.pick}}">
+                  <span class="k">{{f.label}}</span>
+                  <span class="v">{{f.value}}</span>
+                  <span class="ev"><span>Seite 1, {{f.pct}}</span><meter min="0" max="1" low="0.9" optimum="1" value="{{f.c}}" aria-label="Lesesicherheit {{f.pct}}"></meter></span>
+                </button>
+                <sc-if value="{{f.on}}" hint-placeholder-val="{{ false }}">
+                  <span class="crop" aria-hidden="true">
+                    <span class="paper" style="{{f.cropPos}}">
+                      <sc-for list="{{f.lines}}" as="q" hint-placeholder-count="20">
+                        <span class="{{q.cls}}" style="{{q.pos}}">{{q.text}}<sc-for list="{{q.cells}}" as="c" hint-placeholder-count="0"><span class="{{c.cls}}">{{c.t}}</span></sc-for></span>
+                      </sc-for>
+                      <span class="hl" style="{{f.hl}}"></span>
+                    </span>
+                  </span>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+      <div class="fgroup">
+        <h3>Positionen</h3>
+        <div class="scroll">
+          <table class="t compact">
+            <thead><tr><th scope="col">Artikel</th><th scope="col" class="num">Menge</th><th scope="col" class="num">Preis</th><th scope="col" class="num">Netto</th></tr></thead>
+            <tbody><tr><td>Toner schwarz</td><td class="num">4</td><td class="num">112,00 €</td><td class="num">448,00 €</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+  </sc-if>
+
+  <sc-if value="{{onChecks}}" hint-placeholder-val="{{ false }}">
+  <div class="stack" role="tabpanel" aria-label="Prüfungen">
+    <p class="verdict"><strong>Eine Prüfung ist nicht bestanden: der Preis.</strong><span class="muted">Automatisch gebucht wird nur, wenn alle bestehen.</span></p>
+    <div class="scroll">
+      <table class="t list checks">
+        <thead><tr><th scope="col">Prüfung</th><th scope="col">Ergebnis</th><th scope="col">Einzelheiten</th></tr></thead>
+        <tbody>
+          <sc-for list="{{checks}}" as="x" hint-placeholder-count="10">
+            <tr><th scope="row">{{x.name}}</th>
+              <td><span class="{{x.tag}}"><sc-if value="{{x.ok}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg></sc-if><sc-if value="{{x.review}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1.5l5.5 5.5L7 12.5 1.5 7z"></path></svg></sc-if><sc-if value="{{x.off}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h8"></path></svg></sc-if>{{x.result}}</span></td>
+              <td class="muted">{{x.detail}}</td></tr>
+          </sc-for>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="stack tight gap" aria-labelledby="gl-h">
+      <h3 id="gl-h">Kontovorschlag</h3>
+      <div class="row between thr-row"><strong>4930 Bürobedarf</strong><span>Wahrscheinlichkeit 0,95</span></div>
+      <div class="thr"><meter class="wide" min="0" max="1" low="0.9" optimum="1" value="0.95" aria-label="Wahrscheinlichkeit 0,95, Schwelle 0,90"></meter></div>
+      <p class="muted small">Der Strich ist die Schwelle 0,90. Darüber darf das Konto ohne Person gebucht werden.</p>
+    </section>
+
+    <section class="stack tight gap" aria-labelledby="po-h">
+      <h3 id="po-h">Abgleich mit PO-2026-0117</h3>
+      <div class="scroll">
+        <table class="t compact">
+          <thead><tr><th scope="col">Artikel</th><th scope="col" class="num">Rechnung</th><th scope="col" class="num">Bestellung</th><th scope="col" class="num">Geliefert</th><th scope="col" class="num">Abweichung</th></tr></thead>
+          <tbody><tr><td>Toner schwarz</td><td class="num">4 × 112,00 €</td><td class="num">4 × 105,00 €</td><td class="num">4</td><td class="num"><span class="tag review">+6,7 %, erlaubt 2 %</span></td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+  </sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"sfx":{"editor":null,"default":""},"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { tab: 'fields', sel: 'number' };
+  }
+  page() {
+    // Stand-in for the page image the app serves; positions in percent of the page.
+    return [
+      ['q big', 'top: 5%; left: 6%', 'Muster Bürobedarf GmbH'],
+      ['q dim', 'top: 9%; left: 6%', 'Lindenallee 8, 04109 Leipzig'],
+      ['q', 'top: 15%; left: 6%', 'Beispiel Handels GmbH'],
+      ['q', 'top: 17.6%; left: 6%', 'Beispielweg 12'],
+      ['q', 'top: 20.2%; left: 6%', '50667 Köln'],
+      ['q', 'top: 15%; left: 56%', 'Rechnung Nr. RE-2026-0412'],
+      ['q', 'top: 17.6%; left: 56%', 'Datum: 26.10.2026'],
+      ['q', 'top: 20.2%; left: 56%', 'Lieferdatum: 22.10.2026'],
+      ['q', 'top: 22.8%; left: 56%', 'Bestellung: PO-2026-0117'],
+      ['q', 'top: 25.4%; left: 56%', 'USt-IdNr.: DE100000016'],
+      ['q title', 'top: 32%; left: 6%', 'Rechnung'],
+      ['q line h', 'top: 38%', ['Pos.', 'Artikel', 'Menge', 'Preis', 'Betrag']],
+      ['q line', 'top: 42%', ['1', 'Toner schwarz', '4', '112,00', '448,00']],
+      ['q', 'top: 50%; left: 56%', 'Netto'], ['q', 'top: 50%; right: 6%', '448,00 €'],
+      ['q', 'top: 52.6%; left: 56%', 'USt 19 %'], ['q', 'top: 52.6%; right: 6%', '85,12 €'],
+      ['q b', 'top: 55.4%; left: 56%', 'Gesamt'], ['q b', 'top: 55.4%; right: 6%', '533,12 €'],
+      ['q', 'top: 66%; left: 6%', 'Zahlbar bis 25.11.2026 ohne Abzug.'],
+      ['q', 'top: 68.6%; left: 6%', 'IBAN DE89 3704 0044 0532 0130 00'],
+      ['q dim', 'top: 90%; left: 6%', 'Muster Bürobedarf GmbH, Amtsgericht Leipzig'],
+    ].map(([cls, pos, text]) => Array.isArray(text)
+      ? { cls, pos, text: '', cells: text.map((t, i) => ({ cls: 'c' + (i + 1), t })) }
+      : { cls, pos, text, cells: [] });
+  }
+  fields() {
+    return [
+      ['Parteien', [
+        ['seller_name', 'Lieferant', 'Muster Bürobedarf GmbH', 1.0, [4.2, 5, 46, 3.8]],
+        ['seller_address', 'Anschrift Lieferant', 'Lindenallee 8, 04109 Leipzig', 0.99, [8.4, 5, 44, 3.2]],
+        ['seller_vat_id', 'USt-IdNr.', 'DE100000016', 0.99, [24.8, 55, 40, 3.2]],
+        ['buyer_name', 'Empfänger', 'Beispiel Handels GmbH', 1.0, [14.4, 5, 38, 3.2]],
+      ]],
+      ['Rechnung', [
+        ['number', 'Rechnungsnummer', 'RE-2026-0412', 1.0, [14.4, 55, 40, 3.2]],
+        ['issue_date', 'Rechnungsdatum', '26.10.2026', 0.99, [17, 55, 30, 3.2]],
+        ['delivery_date', 'Lieferdatum', '22.10.2026', 0.99, [19.6, 55, 35, 3.2]],
+        ['po_number', 'Bestellnummer', 'PO-2026-0117', 0.99, [22.2, 55, 37, 3.2]],
+        ['due_date', 'Fällig', '25.11.2026', 0.99, [65.4, 5, 52, 3.2]],
+        ['iban', 'IBAN', 'DE89 3704 0044 0532 0130 00', 0.99, [68, 5, 56, 3.2]],
+      ]],
+      ['Beträge', [
+        ['net', 'Netto', '448,00 €', 1.0, [49.4, 55, 40, 3.2]],
+        ['vat', 'Umsatzsteuer 19 %', '85,12 €', 1.0, [52, 55, 40, 3.2]],
+        ['gross', 'Brutto', '533,12 €', 1.0, [54.8, 55, 40, 3.4]],
+      ]],
+    ];
+  }
+  renderVals() {
+    const page = this.page();
+    const box = (b) => `top: ${b[0]}%; left: ${b[1]}%; width: ${b[2]}%; height: ${b[3]}%`;
+    // The phone window shows the page at 560 px wide, moved so the mark sits near its top left.
+    const W = 560, H = W * 1.414;
+    const crop = (b) => `top: ${-Math.round(b[0] / 100 * H - 36)}px; left: ${-Math.round(Math.max(0, b[1] / 100 * W - 16))}px`;
+    let selLabel = '', selBox = [0, 0, 0, 0];
+    const groups = this.fields().map(([title, fs]) => ({
+      title,
+      fields: fs.map(([key, label, value, c, b]) => {
+        const on = this.state.sel === key;
+        if (on) { selLabel = label; selBox = b; }
+        return { label, value, c, on, pct: c.toFixed(2).replace('.', ','), pick: () => this.setState({ sel: key }),
+          lines: page, cropPos: crop(b), hl: box(b) };
+      }),
+    }));
+    const CHECKS = [
+      ['Pflichtangaben nach § 14 Abs. 4 UStG', 'ok', 'Alle Angaben vorhanden.'],
+      ['USt-IdNr. und Steuersatz', 'ok', 'DE100000016 richtig aufgebaut; 19 % ist zulässig.'],
+      ['Rechnen', 'ok', 'Positionen, Summe und Steuer stimmen: 448,00 € + 85,12 € = 533,12 €.'],
+      ['Bestellung', 'ok', 'PO-2026-0117 und die Position Toner schwarz gefunden.'],
+      ['Preis gegen Bestellung', 'review', '112,00 € statt 105,00 €, also 6,7 % mehr; erlaubt sind 2 %. Meldung PRICE_OUTSIDE_TOLERANCE.'],
+      ['Menge gegen Wareneingang', 'ok', '4 berechnet, 4 geliefert.'],
+      ['Lieferant und Bankverbindung', 'ok', 'Lieferant bekannt; IBAN wie in den Stammdaten.'],
+      ['Doppelte', 'ok', 'Diese Rechnungsnummer kam von diesem Lieferanten noch nicht.'],
+      ['Lesesicherheit', 'ok', 'Jedes Pflichtfeld liegt über der Schwelle.'],
+      ['KoSIT-Validator', 'off', 'Nicht anwendbar: ein PDF ohne XML.'],
+    ];
+    const RESULT = { ok: ['Bestanden', 'tag ok'], review: ['Nicht bestanden', 'tag review'], off: ['Nicht anwendbar', 'tag off'] };
+    const checks = CHECKS.map(([name, r, detail]) => ({ name, detail, result: RESULT[r][0], tag: RESULT[r][1], ok: r === 'ok', review: r === 'review', off: r === 'off' }));
+    const onFields = this.state.tab === 'fields';
+    return {
+      appClass: this.props.dark ? 'app dark' : 'app light', sfx: this.props.sfx ?? '',
+      who: 'A. Meyer (Freigabe)', navInbox: 'page', navReview: 'false', openCount: 4,
+      page, groups, selLabel, hlStyle: box(selBox), checks,
+      tab: this.state.tab, onFields, onChecks: !onFields,
+      showFields: () => this.setState({ tab: 'fields' }),
+      showChecks: () => this.setState({ tab: 'checks' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

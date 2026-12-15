@@ -11,7 +11,8 @@ from einvoice.config import get_settings
 RAW_DATA = Path("data/raw")
 AP_POLICY = Path("data/rules/ap_policy.md")
 AGENT_CASES = Path("evals/agent_cases.yaml")
-REPLAY_DIR = Path("tests/fixtures/replay")
+# The evidence of the recorded run; reports/agent_eval.json is its replay.
+RECORDED_DIR = Path("evals/recorded/gemini-3.5-flash-lite")
 
 
 def show_config(_args: argparse.Namespace) -> None:
@@ -121,6 +122,11 @@ def evaluate(args: argparse.Namespace) -> None:
 def agent_eval(args: argparse.Namespace) -> None:
     from einvoice.agent import evals, rag
 
+    # A recording never overwrites the hand-written contract or an earlier model's evidence.
+    if args.record and any(args.replay_dir.glob("agent_*.json")):
+        raise SystemExit(
+            f"{args.replay_dir} already holds replay fixtures; record into a new folder"
+        )
     chunks = {chunk.source_id: chunk for chunk in rag.corpus(RAW_DATA, AP_POLICY)}
     report = evals.evaluate(
         AGENT_CASES, args.replay_dir, chunks, get_settings(), Path("reports"), args.record
@@ -210,9 +216,8 @@ def build_parser() -> argparse.ArgumentParser:
     agent_command.add_argument(
         "--replay-dir",
         type=Path,
-        default=REPLAY_DIR,
-        help="replay fixtures to read, or to write with --record "
-        "(hand-written: tests/fixtures/replay; recorded: evals/recorded/<model>)",
+        default=RECORDED_DIR,
+        help="replay fixtures to read, or a new folder evals/recorded/<model> for --record",
     )
     agent_command.set_defaults(handler=agent_eval)
 

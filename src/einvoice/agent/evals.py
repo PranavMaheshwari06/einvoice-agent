@@ -153,6 +153,7 @@ def write_fixture(directory: Path, case: dict, messages: list[AnyMessage], sourc
         "source": source,
         "responses": [recorded(m) for m in messages if isinstance(m, AIMessage)],
     }
+    directory.mkdir(parents=True, exist_ok=True)
     replay_file(directory, case).write_text(
         json.dumps(fixture, ensure_ascii=False, indent=1) + "\n", encoding="utf-8"
     )

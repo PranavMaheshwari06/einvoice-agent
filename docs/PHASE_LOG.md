@@ -220,3 +220,99 @@ image gets `gh` and a volume for its login. `pip-audit` found an mlflow and a se
 advisory, neither reachable in this setup; both are raised in A6b-1. The two S4 commits were
 rewritten to the owner's identity on request. Open: whether to commit the extraction replies.
 Result: ruff clean, 357 passed, 8 integration passed.
+
+## Audit before A6b-1 (2026-12-15)
+
+Docs only, no code changed. An audit of the repository before A6b-1: ruff clean, 357 unit and 8
+integration tests pass, the three git hooks are present, no test is skipped. A manual read of the
+A5 guardrail and dev-stack diff that reached `main` without the end-of-phase reviews found no
+defect; the two review skills still run at the start of A6b-1. A billion-laughs sample was refused
+by `parse_xml` and an external entity stayed unresolved (checked by hand, tests come in A6b-1).
+Five points for A6b-1 are listed in `STATE.md` ("Audit 2026-12-15"): the MCP subprocess gets the
+whole environment, PDF text is extracted before any page cap, two LLM branches have no timeout,
+error messages quote invoice text, and the champion is a pickle loaded from an MLflow server
+without a login. The learning guide had no section for R0a, A4 and A5; they are written, and the
+working rules now ask for one per phase. SPEC 3.12, 5 and 7 now match the decided stack (the UI
+is served by the API app). Five proposals wait for the owner, also in `STATE.md`. Result: docs
+only, ruff clean.
+
+## Unit 0, plan of the remaining work (2026-12-15)
+
+Docs only. The owner accepted the four proposals of the audit and chose how the rest is built:
+one unit per chat, each running the full quality gate, updating every file it made stale and
+ending with the prompt for the next chat (Units table in `STATE.md`). New phase E1 (SPEC 4.2):
+the public ZUGFeRD corpus PDFs, whose embedded XML is the gold, test extraction from the visible
+page on real layouts, and the XRechnung testsuite tests the rules against KoSIT. A read-only
+check found 104 usable PDFs from 14 sellers; the XML invoice number is on the visible page in 102
+and the gross in 103, so the gold matches what a reader sees. These public files may go to the
+hosted model after a personal-data screen. The agent eval gets two more recordings, Kubernetes
+and the kind test are dropped, a first README comes after the UI, the UI design is reviewed as an
+artifact before the templates (unit U), and the browser gate uses Playwright. SPEC 2, 3.12,
+3.14, 4.2, 5, 7 and 8, the working rules and the commands were updated to match. Result: docs
+only, ruff clean. Next: `/build A6b-1.1`, and unit U in its own chat.
+
+## Unit U, UI design artifact (2026-12-15)
+
+Design only, no code. The A6a prototype became a Design canvas on claude.ai with four
+interactive artboards: inbox (filter, language toggle, upload with the four steps), invoice
+view (page beside the fields, a marker that moves to each field's quote, the Checks tab),
+review queue (assistant loading, citations, email draft, Approve with the IBAN gate, Correct
+with the sum check in cents, Reject) and login with the empty, error, loading, role and session
+states that SPEC 3.14 adds. The look is a green band with a raised white sheet, lime for
+evidence, coral for review; motion uses transform and opacity and stops under reduced motion.
+The styling is one stylesheet of classes, as the CSP of A6b-2 needs. WCAG contrast was computed
+for 22 colour pairs: one, the coral border, failed 3:1 and was darkened. Not checked: the
+artboards were read, not rendered in a browser here (the A6b-2 gate renders the real pages).
+Result: published privately; waiting for the owner's comments and approval (STOP).
+
+## A6b-1.1a, reviews, the run_gold line and the dependency audit (2026-12-15)
+
+The A5 diff that reached `main` without the end-of-phase reviews (`adfb85f..6d96d5e`) got
+`/code-review high` and `/security-review`. The security review found nothing. Four review
+findings held and were fixed, each with a test that failed first: the agent guardrail now also
+refuses `approve_booking` for `KOSIT_REJECTED` and `UNKNOWN_VENDOR` (SPEC 3.7 updated);
+`einvoice agent-eval` replays the recorded run by default, so a plain run reproduces
+`reports/agent_eval.json` instead of overwriting it with the hand-written 32 of 32; `--record`
+refuses a folder that already holds fixtures and creates a new one. The committed report is
+unchanged, since no recorded reply approved either case. The `[open: A5]` line on
+`evaluate.run_gold` closed: a run over the local seed-1 data processed all 254 validation and test
+PDFs and scans with their replies and tesseract, none skipped; A3 and A5 `live` are ticked.
+`pip-audit` was rerun: mlflow (pin raised to 3.18), setuptools and filelock have fixes that the
+owner's `make lock` brings in; orjson has none yet and is reached only by unused tracing code. The
+owner narrowed the tool-name rule to commit messages, authors and code, so Markdown docs may link
+the design artifact; the local pre-push hook skips `*.md`. The unit was split here; A6b-1.1b
+builds the migrations, roles and persistence. Result: ruff clean, 362 unit and 8 integration
+tests pass.
+
+## Unit U, redesign after the owner's review (2026-12-15)
+
+Design only, no code. The owner asked for a phone version, better colours, clearer
+instructions and a landing page, buildable exactly as drawn. The canvas now has five screens,
+each at 1280 and 390 px: a landing page that is also the login page, inbox, invoice, review
+queue and states. The phone artboards import the desktop screens, so phone and desktop are the
+same HTML rearranged by one stylesheet; that stylesheet and the artboards are committed in
+`docs/ui/design/` for A6b-2. New palette (petrol, cool neutrals, three status colours with
+icons, a yellow highlighter for evidence); each screen states its next step, the review case
+has three numbered steps, and each decision says what it does. WCAG contrast computed for 36
+pairs, all pass; the highlighter keeps its light colours in dark mode because the page stays
+white. A fit pass by reading the source fixed four layout faults (tablet top bar, phone banner,
+decision bar margin, badge position). The `impeccable` skill the owner named is not installed;
+the agent-skills front-end skills were used. Not checked: the artboards were not rendered in a
+browser here; OCR on phone photos is an UNVERIFIED line for A6b-2. Result: published privately,
+waiting for the owner's approval (STOP).
+
+## Unit U, second redesign (2026-12-15)
+
+Design only, no code. The owner asked for a more professional look without the 20 patterns of
+a generated design, phone first, a page anyone can use and a section for recruiters. The
+design now has one idea, a paper invoice and a highlighter: yellow is the only accent and marks
+what needs a person's eyes; ink on white, graphite at night; system fonts, ruled tables instead
+of cards. The landing page shows the sample invoice in CSS perspective with the check result in
+front, then how an invoice is handled, how to start, who may do what, the limits and a project
+section with three numbers from `reports/` (75 of 484 test invoices booked without a person,
+none wrong; GL macro-F1 0.82; 25 of 32 agent cases), each with its source file and the replay
+caveat. On the phone nothing is pinned; tapping a field opens a window onto the page under it.
+Checked by reading the source and a scan for the 20 patterns (none left); contrast computed for
+every pair that occurs in light, dark and the project band, all pass after selected rows got an
+ink rule. Not checked: rendering in a browser (A6b-2 gate). Result: published privately
+(version `1797340086-a6ef`), waiting for the owner's approval (STOP).

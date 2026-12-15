@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Zustände</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/fc6b9bb51744ed957676b102f799ea33">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{appClass}}">
+<header class="topbar">
+  <div class="in">
+    <a class="brand" href="Inbox{{sfx}}.dc.html" aria-label="Rechnungseingang, zum Eingang">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="12" width="16" height="6" fill="#ffdf3d"></rect><path d="M7 3h10l5 5v17H7z" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M17 3v5h5M10 21h9" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+      <span class="word">Rechnungseingang</span>
+    </a>
+    <nav class="appnav" aria-label="Hauptnavigation">
+      <a href="Inbox{{sfx}}.dc.html" aria-current="{{navInbox}}"><span>Eingang</span></a>
+      <a href="Review{{sfx}}.dc.html" aria-current="{{navReview}}"><span>Prüfliste</span><span class="badge" aria-label="{{openCount}} offen">{{openCount}}</span></a>
+    </nav>
+    <div class="acct">
+      <span class="who">{{who}}</span>
+      <button class="tbtn" type="button" lang="en">English</button>
+      <a class="tbtn" href="Main{{sfx}}.dc.html">Abmelden</a>
+    </div>
+    <details class="menu">
+      <summary aria-label="Menü"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h14M4 11h14M4 16h14"></path></svg></summary>
+      <div class="pop">
+        <span class="who">Angemeldet als {{who}}</span>
+        <button type="button" lang="en">English</button>
+        <a href="Main{{sfx}}.dc.html">Abmelden</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main class="page">
+  <div class="pagehead">
+    <div>
+      <h1>Zustände</h1>
+      <p class="sub">Jede Meldung sagt, was passiert ist und was Sie jetzt tun. Angemeldet als Sachbearbeitung, damit die Rollengrenze sichtbar ist.</p>
+    </div>
+  </div>
+  <div class="spec">
+    <section class="srow" aria-labelledby="s1">
+      <div class="when"><h2 id="s1">Leer</h2><p class="muted small">Die Prüfliste hat keinen offenen Fall.</p></div>
+      <div class="what">
+        <h3>Keine offenen Rechnungen</h3>
+        <p class="muted">Neue Fälle erscheinen hier, sobald die Regeln eine Rechnung zur Prüfung geben.</p>
+        <a class="btn" href="Inbox{{sfx}}.dc.html">Zum Eingang</a>
+      </div>
+    </section>
+    <section class="srow" aria-labelledby="s2">
+      <div class="when"><h2 id="s2">Datei abgelehnt</h2><p class="muted small">Upload mit einem Inhalt, der weder XML, PDF noch Bild ist, oder über 10 MB.</p></div>
+      <div class="what">
+        <span class="tag bad"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3v5M7 10.5v.5"></path></svg>Nicht angenommen</span>
+        <h3>Diese Datei ist keine Rechnung, die das System lesen kann</h3>
+        <p class="muted">Angenommen werden XRechnung (XML), PDF und Bilder als PNG, JPEG oder TIFF bis 10 MB. Erkannt wird am Inhalt, nicht am Dateinamen.</p>
+        <p class="mono muted">rechnung.docx, 48 KB</p>
+        <button class="btn primary" type="button">Andere Datei wählen</button>
+      </div>
+    </section>
+    <section class="srow" aria-labelledby="s3">
+      <div class="when"><h2 id="s3">Läuft</h2><p class="muted small">Nach dem Upload, bis die Antwort da ist. Die ganze Prüfung läuft in einer Anfrage, deshalb ein Balken ohne Prozent.</p></div>
+      <div class="what" role="status">
+        <h3>Wird geprüft: <span class="mono">foto_2026-11-03.jpg</span></h3>
+        <div class="bar wide-bar"></div>
+        <p class="muted small">Format erkennen, Felder lesen, prüfen, entscheiden. Bei Fotos einige Sekunden.</p>
+      </div>
+    </section>
+    <section class="srow" aria-labelledby="s4">
+      <div class="when"><h2 id="s4">Assistent antwortet nicht</h2><p class="muted small">Zeitüberschreitung beim Sprachmodell.</p></div>
+      <div class="what">
+        <span class="tag bad"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3v5M7 10.5v.5"></path></svg>Zeitüberschreitung</span>
+        <h3>Der Assistent hat nicht geantwortet</h3>
+        <p class="muted">Die Rechnung bleibt in der Prüfliste. Fragen Sie in einer Minute erneut. Entscheiden können Sie auch ohne Vorschlag.</p>
+        <p class="mono muted">Anfrage-ID 4f1c9a2e</p>
+        <button class="btn primary" type="button">Erneut fragen</button>
+      </div>
+    </section>
+    <section class="srow" aria-labelledby="s5">
+      <div class="when"><h2 id="s5">Ohne Berechtigung</h2><p class="muted small">Sachbearbeitung öffnet einen Fall. Der Server prüft die Rolle bei jeder Anfrage noch einmal.</p></div>
+      <div class="what">
+        <h3>Entscheiden darf die Freigabe</h3>
+        <p class="muted">Als Sachbearbeitung laden Sie hoch, sehen Rechnungen an und fragen den Assistenten. Freigeben, korrigieren und ablehnen darf die Rolle Freigabe.</p>
+        <div class="row"><button class="btn primary" type="button" disabled="{{ true }}">Freigeben</button><button class="btn" type="button" disabled="{{ true }}">Korrigieren</button></div>
+      </div>
+    </section>
+    <section class="srow" aria-labelledby="s6">
+      <div class="when"><h2 id="s6">Fehler</h2><p class="muted small">Der Server konnte die Anfrage nicht ausführen.</p></div>
+      <div class="what">
+        <span class="tag bad"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3v5M7 10.5v.5"></path></svg>Fehler</span>
+        <h3>Das hat nicht geklappt, und nichts wurde gebucht</h3>
+        <p class="muted">Versuchen Sie es erneut. Bleibt der Fehler, nennen Sie der Administration die Anfrage-ID.</p>
+        <p class="mono muted">Anfrage-ID 9b07d311</p>
+        <a class="btn" href="Inbox{{sfx}}.dc.html">Zum Eingang</a>
+      </div>
+    </section>
+    <section class="srow" aria-labelledby="s7">
+      <div class="when"><h2 id="s7">Sitzung abgelaufen</h2><p class="muted small">8 Stunden nach der Anmeldung.</p></div>
+      <div class="what">
+        <h3>Bitte neu anmelden</h3>
+        <p class="muted">Ihre Sitzung ist nach 8 Stunden abgelaufen. Buchungen sind gespeichert; eine Eingabe, die Sie noch nicht abgeschickt haben, nicht.</p>
+        <a class="btn primary" href="Main{{sfx}}.dc.html">Neu anmelden</a>
+      </div>
+    </section>
+  </div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"sfx":{"editor":null,"default":""},"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      appClass: this.props.dark ? 'app dark' : 'app light', sfx: this.props.sfx ?? '',
+      who: 'B. Kaya (Sachbearbeitung)', navInbox: 'false', navReview: 'false', openCount: 4,
+    };
+  }
+}
+</script>
+</body>
+</html>

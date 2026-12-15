@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rechnungseingang: Start und Anmeldung</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/fc6b9bb51744ed957676b102f799ea33">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{appClass}}">
+<header class="topbar">
+  <div class="in">
+    <span class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="12" width="16" height="6" fill="#ffdf3d"></rect><path d="M7 3h10l5 5v17H7z" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M17 3v5h5M10 21h9" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+      <span class="word">Rechnungseingang</span>
+    </span>
+    <nav class="landing-nav" aria-label="Auf dieser Seite">
+      <a class="tbtn" href="#ablauf">Ablauf</a>
+      <a class="tbtn" href="#projekt">Über das Projekt</a>
+    </nav>
+    <button class="tbtn" type="button" lang="en">English</button>
+  </div>
+</header>
+
+<main>
+<section class="hero" aria-labelledby="hero-h">
+  <div>
+    <h1 id="hero-h">Eingangsrechnungen prüfen, bevor sie gebucht werden.</h1>
+    <p class="lead">Rechnungseingang liest XRechnung, ZUGFeRD, PDF und Scans, prüft jede Rechnung gegen § 14 UStG, die Bestellung und die Stammdaten und bucht nur, was jede Prüfung besteht. Alles andere landet mit dem Grund in Ihrer Prüfliste.</p>
+
+    <form class="login" onSubmit="{{login}}" aria-labelledby="login-h" novalidate="{{ true }}">
+      <div class="stack tight">
+        <h2 id="login-h">Anmelden</h2>
+        <p class="muted small">Für Sachbearbeitung und Freigabe. Ihr Konto legt die Administration an.</p>
+      </div>
+      <label class="field" for="user">Benutzername<input id="user" name="username" autocomplete="username" value="{{user}}" onInput="{{setUser}}"></label>
+      <label class="field" for="pw">Passwort<input id="pw" name="password" type="password" autocomplete="current-password" value="{{pw}}" onInput="{{setPw}}"></label>
+      <sc-if value="{{failed}}" hint-placeholder-val="{{ false }}">
+        <p class="err" role="alert">Benutzername oder Passwort falsch.</p>
+      </sc-if>
+      <sc-if value="{{signedIn}}" hint-placeholder-val="{{ false }}">
+        <a class="btn primary block" href="Inbox{{sfx}}.dc.html">Zum Eingang</a>
+      </sc-if>
+      <sc-if value="{{notSignedIn}}" hint-placeholder-val="{{ true }}">
+        <button class="btn primary block" type="submit">Anmelden</button>
+      </sc-if>
+      <p class="muted small">Die Sitzung endet nach 8 Stunden.</p>
+    </form>
+  </div>
+
+  <figure class="scene" aria-label="Beispiel: eine Rechnung mit den gelesenen Stellen gelb markiert, davor das Ergebnis der Prüfung">
+    <div class="sheet3d">
+      <span class="paper">
+        <sc-for list="{{page}}" as="q" hint-placeholder-count="20">
+          <span class="{{q.cls}}" style="{{q.pos}}">{{q.text}}<sc-for list="{{q.cells}}" as="c" hint-placeholder-count="0"><span class="{{c.cls}}">{{c.t}}</span></sc-for></span>
+        </sc-for>
+        <span class="hl soft" style="top: 4.2%; left: 5%; width: 46%; height: 3.8%"></span>
+        <span class="hl soft" style="top: 14.4%; left: 55%; width: 40%; height: 3.2%"></span>
+        <span class="hl soft" style="top: 22.2%; left: 55%; width: 37%; height: 3.2%"></span>
+        <span class="hl" style="top: 41.4%; left: 70%; width: 12%; height: 3.2%"></span>
+        <span class="hl soft" style="top: 54.8%; left: 55%; width: 40%; height: 3.4%"></span>
+      </span>
+    </div>
+    <div class="slip">
+      <div class="row between"><strong>RE-2026-0412</strong><span class="tag review"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1.5l5.5 5.5L7 12.5 1.5 7z"></path></svg>Zu prüfen</span></div>
+      <dl>
+        <dt>Lieferant</dt><dd>Muster Bürobedarf GmbH</dd>
+        <dt>Bestellung</dt><dd>PO-2026-0117</dd>
+        <dt>Brutto</dt><dd>533,12 €</dd>
+        <dt>Konto</dt><dd>4930 Bürobedarf</dd>
+      </dl>
+      <p class="small">Der Stückpreis liegt 6,7 % über der Bestellung; erlaubt sind 2 %.</p>
+    </div>
+  </figure>
+</section>
+
+<section class="band rule" id="ablauf" aria-labelledby="flow-h">
+  <h2 id="flow-h">Was mit einer Rechnung passiert</h2>
+  <p class="intro">Sie laden eine Rechnung hoch. Wenige Sekunden später ist sie gebucht oder wartet in der Prüfliste, und Sie sehen, warum.</p>
+  <ol class="flow">
+    <li><h3>Format erkennen</h3><p>Am Inhalt, nicht am Dateinamen: XRechnung als UBL oder CII, ZUGFeRD, PDF oder ein Bild als PNG, JPEG oder TIFF, bis 10 MB.</p></li>
+    <li><h3>Felder lesen</h3><p>Aus XML die Elemente der Norm, aus PDF und Scan den Text der Seite. Jeder Wert behält seine Fundstelle: die BT-Nummer oder die Stelle auf der Seite.</p></li>
+    <li><h3>Prüfen</h3><p>Pflichtangaben nach § 14 UStG, Rechnen und Steuer, Bestellung und Wareneingang, Bankverbindung, bekannte Lieferanten und Doppelte. Eine XRechnung geht zusätzlich durch den KoSIT-Validator.</p></li>
+    <li><h3>Entscheiden</h3><p>Regeln entscheiden. Ein Modell schlägt nur das Konto vor, und nur ein sicherer Vorschlag darf ohne Person gebucht werden.</p></li>
+  </ol>
+  <div class="ends">
+    <p><span class="tag ok"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg>Automatisch gebucht</span><span>wenn jede Prüfung besteht und der Kontovorschlag sicher ist.</span></p>
+    <p><span class="tag review"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1.5l5.5 5.5L7 12.5 1.5 7z"></path></svg>Zu prüfen</span><span>wenn etwas offen ist. Die Rechnung wartet mit dem Grund, bis eine Person entscheidet.</span></p>
+  </div>
+</section>
+
+<section class="band rule" aria-labelledby="start-h">
+  <div class="cols2">
+    <div>
+      <h2 id="start-h" class="h2">So fangen Sie an</h2>
+      <ol class="todo">
+        <li>Melden Sie sich mit dem Konto an, das Ihnen die Administration gegeben hat.</li>
+        <li>Laden Sie im Eingang eine Rechnung hoch, als Datei oder am Telefon als Foto.</li>
+        <li>Öffnen Sie die Prüfliste. Jeder Fall nennt seinen Grund. Lesen Sie ihn, fragen Sie bei Bedarf den Assistenten und entscheiden Sie.</li>
+        <li>Gebucht wird erst nach Ihrer Entscheidung. An Lieferanten versendet das System nichts; E-Mails sind Entwürfe zum Kopieren.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Wer was darf</h3>
+      <div class="scroll">
+        <table class="t roles">
+          <thead><tr><th scope="col">Aufgabe</th><th scope="col">Sachbearbeitung</th><th scope="col">Freigabe</th></tr></thead>
+          <tbody>
+            <sc-for list="{{roles}}" as="r" hint-placeholder-count="4">
+              <tr><th scope="row">{{r.task}}</th>
+                <td class="c"><sc-if value="{{r.clerk}}" hint-placeholder-val="{{ true }}"><span class="yes"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg>ja</span></sc-if><sc-if value="{{r.notClerk}}" hint-placeholder-val="{{ false }}"><span class="no">nein</span></sc-if></td>
+                <td class="c"><span class="yes"><svg width="16" height="16" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg>ja</span></td></tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band rule" aria-labelledby="lim-h">
+  <h2 id="lim-h">Grenzen</h2>
+  <ul class="limits">
+    <li>Nur Beispieldaten: alle Firmen, IBAN und USt-IdNr. sind erfunden.</li>
+    <li>Der Assistent schlägt vor und belegt mit Regeltexten. Regeln entscheiden, Personen buchen.</li>
+    <li>Aus PDF, Scan und Foto liest das System unsicherer als aus XML. Unsichere Felder gehen zur Prüfung.</li>
+    <li>Eine geänderte Bankverbindung bestätigen Sie immer über einen bekannten Kontakt, nie über Angaben auf der Rechnung.</li>
+  </ul>
+</section>
+
+<section class="inv" id="projekt" aria-labelledby="proj-h">
+  <div class="band">
+    <h2 id="proj-h">Über das Projekt</h2>
+    <p class="intro">Für Recruiter und alle, die wissen wollen, wie das System gebaut ist. Rechnungseingang ist ein Portfolio-Projekt von <span class="ph">Name</span> im Masterstudium <span class="ph">Studiengang, Hochschule</span>: eine Kreditoren-Pipeline für deutsche E-Rechnungen, von der Datei bis zur Buchung.</p>
+
+    <div class="figs">
+      <div class="fig"><b>75 von 484</b><span>Testrechnungen ohne Person gebucht, keine davon falsch</span><small>15,5 % des Testsatzes. Fehlerrisiko höchstens 4 % (obere 95-%-Grenze). reports/metrics.json</small></div>
+      <div class="fig"><b>0,82</b><span>Macro-F1 des Kontovorschlags auf 1.006 Testpositionen</span><small>Gemessen an Lieferanten, die das Modell nie gesehen hat. Das Embedding-Modell kam auf 0,80. reports/gl_coder.json</small></div>
+      <div class="fig"><b>25 von 32</b><span>Prüffällen des Assistenten bestanden</span><small>Aktion richtig in 91 % der Fälle; „immer an eine Person geben“ schafft 22 %. reports/agent_eval.json</small></div>
+    </div>
+    <p class="small muted gap">Alle Rechnungen sind synthetisch. Die Antworten der Sprachmodelle wurden einmal aufgezeichnet und für die Messung wiedergegeben; der KoSIT-Validator lief live. Die Seite liest diese Zahlen aus reports/, keine ist von Hand getippt.</p>
+
+    <div class="cols2 gap">
+      <div class="stack">
+        <h3>Aufbau</h3>
+        <dl class="facts">
+          <div><dt>Lesen</dt><dd>XML mit lxml; PDF und Scan mit pdfplumber und Tesseract, die Felder dann von einem Sprachmodell, jedes mit Fundstelle.</dd></div>
+          <div><dt>Prüfen</dt><dd>Regeln in Python für § 14 UStG, Rechnen, Bestellung, Bankverbindung und Doppelte; XRechnung zusätzlich gegen den KoSIT-Validator.</dd></div>
+          <div><dt>Kontieren</dt><dd>SKR03-Konto mit TF-IDF und logistischer Regression; gebucht wird nur über einer Schwelle, die auf Validierungsdaten gewählt wurde.</dd></div>
+          <div><dt>Assistent</dt><dd>LangGraph mit Guardrail; Regeltexte kommen per Vektorsuche aus pgvector (RAG).</dd></div>
+          <div><dt>Oberfläche</dt><dd>FastAPI, Jinja2 und htmx, ohne Build-Schritt und ohne Skript im HTML.</dd></div>
+          <div><dt>Betrieb</dt><dd>PostgreSQL, Docker Compose, MLflow und Prometheus; Tests mit pytest, die Oberfläche mit Playwright.</dd></div>
+        </dl>
+      </div>
+      <div class="stack">
+        <h3>Ein Vorschlag, wie ihn der Guardrail sieht</h3>
+        <pre class="code">{{proposal}}</pre>
+        <p class="small muted">Fall bank_details_changed aus reports/agent_eval.json, ohne den Erklärungstext. Das Modell schlug eine Aktion vor, die es nicht belegen konnte; der Guardrail machte daraus „an eine Person geben“.</p>
+      </div>
+    </div>
+
+    <h3 class="gap">Entscheidungen, die das Projekt trägt</h3>
+    <ul class="choices">
+      <li><strong>Regeln entscheiden, Modelle lesen und erklären.</strong><p>Eine Buchung muss sich begründen lassen. Eine Regel nennt ihren Grund, ein Modell nicht.</p></li>
+      <li><strong>Schwellen auf Validierung gewählt, auf Test berichtet.</strong><p>So zeigt der Testsatz, was die Schwellen bei neuen Rechnungen tun, nicht was sie gelernt haben.</p></li>
+      <li><strong>Der Assistent schlägt nur vor.</strong><p>Kann er einen Vorschlag nicht belegen, gibt der Guardrail den Fall an eine Person.</p></li>
+      <li><strong>Jeder Wert zeigt seine Fundstelle.</strong><p>Die BT-Nummer bei XML, die markierte Stelle bei PDF und Scan. Prüfen heißt hinsehen, nicht neu lesen.</p></li>
+    </ul>
+
+    <div class="row gap">
+      <a class="btn primary" href="#projekt">Code ansehen</a>
+      <a class="btn" href="#projekt">README lesen</a>
+      <a class="btn" href="#projekt">Entwurfsnotizen lesen</a>
+    </div>
+    <p class="small muted">Die drei Links zeigen auf das Repository, sobald es öffentlich ist. Gestrichelt unterstrichen: setzt der Eigentümer ein.</p>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="in">
+    <span>einvoice-agent, ein Projekt mit Beispieldaten.</span>
+    <span>Lädt nur eigene Dateien: keine fremden Schriften, Skripte oder Tracker.</span>
+  </div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"sfx":{"editor":null,"default":""},"$preview":{"width":1280,"height":3900}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { user: '', pw: '', failed: false, signedIn: false };
+  }
+  renderVals() {
+    const s = this.state;
+    // Stand-in for the page image the app serves; positions in percent of the page.
+    const page = [
+      ['q big', 'top: 5%; left: 6%', 'Muster Bürobedarf GmbH'],
+      ['q dim', 'top: 9%; left: 6%', 'Lindenallee 8, 04109 Leipzig'],
+      ['q', 'top: 15%; left: 6%', 'Beispiel Handels GmbH'],
+      ['q', 'top: 17.6%; left: 6%', 'Beispielweg 12'],
+      ['q', 'top: 20.2%; left: 6%', '50667 Köln'],
+      ['q', 'top: 15%; left: 56%', 'Rechnung Nr. RE-2026-0412'],
+      ['q', 'top: 17.6%; left: 56%', 'Datum: 26.10.2026'],
+      ['q', 'top: 20.2%; left: 56%', 'Lieferdatum: 22.10.2026'],
+      ['q', 'top: 22.8%; left: 56%', 'Bestellung: PO-2026-0117'],
+      ['q', 'top: 25.4%; left: 56%', 'USt-IdNr.: DE100000016'],
+      ['q title', 'top: 32%; left: 6%', 'Rechnung'],
+      ['q line h', 'top: 38%', ['Pos.', 'Artikel', 'Menge', 'Preis', 'Betrag']],
+      ['q line', 'top: 42%', ['1', 'Toner schwarz', '4', '112,00', '448,00']],
+      ['q', 'top: 50%; left: 56%', 'Netto'], ['q', 'top: 50%; right: 6%', '448,00 €'],
+      ['q', 'top: 52.6%; left: 56%', 'USt 19 %'], ['q', 'top: 52.6%; right: 6%', '85,12 €'],
+      ['q b', 'top: 55.4%; left: 56%', 'Gesamt'], ['q b', 'top: 55.4%; right: 6%', '533,12 €'],
+      ['q', 'top: 66%; left: 6%', 'Zahlbar bis 25.11.2026 ohne Abzug.'],
+      ['q', 'top: 68.6%; left: 6%', 'IBAN DE89 3704 0044 0532 0130 00'],
+      ['q dim', 'top: 90%; left: 6%', 'Muster Bürobedarf GmbH, Amtsgericht Leipzig'],
+    ].map(([cls, pos, text]) => Array.isArray(text)
+      ? { cls, pos, text: '', cells: text.map((t, i) => ({ cls: 'c' + (i + 1), t })) }
+      : { cls, pos, text, cells: [] });
+    const roles = [
+      ['Rechnung hochladen', true], ['Rechnungen und Prüfungen ansehen', true],
+      ['Assistenten fragen', true], ['Freigeben, korrigieren, ablehnen', false],
+    ].map(([task, clerk]) => ({ task, clerk, notClerk: !clerk }));
+    const proposal = JSON.stringify({
+      action: 'escalate', citations: ['AP-bank-details'], vendor_email_de: null, reasons: ['UNVERIFIABLE_ACTION'],
+    }, null, 2);
+    return {
+      appClass: (this.props.dark ? 'app dark' : 'app light') + ' landing', sfx: this.props.sfx ?? '',
+      page, roles, proposal,
+      user: s.user, pw: s.pw, failed: s.failed, signedIn: s.signedIn, notSignedIn: !s.signedIn,
+      setUser: (e) => this.setState({ user: e.target.value, failed: false }),
+      setPw: (e) => this.setState({ pw: e.target.value, failed: false }),
+      // Prototype only: empty fields show the error, anything else signs in.
+      login: (e) => { e.preventDefault(); const ok = s.user.trim() && s.pw; this.setState({ failed: !ok, signedIn: !!ok }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

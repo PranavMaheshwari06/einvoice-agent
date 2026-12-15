@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Prüfliste</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/fc6b9bb51744ed957676b102f799ea33">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{appClass}}">
+<header class="topbar">
+  <div class="in">
+    <a class="brand" href="Inbox{{sfx}}.dc.html" aria-label="Rechnungseingang, zum Eingang">
+      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><rect x="6" y="12" width="16" height="6" fill="#ffdf3d"></rect><path d="M7 3h10l5 5v17H7z" fill="none" stroke="currentColor" stroke-width="2"></path><path d="M17 3v5h5M10 21h9" fill="none" stroke="currentColor" stroke-width="2"></path></svg>
+      <span class="word">Rechnungseingang</span>
+    </a>
+    <nav class="appnav" aria-label="Hauptnavigation">
+      <a href="Inbox{{sfx}}.dc.html" aria-current="{{navInbox}}"><span>Eingang</span></a>
+      <a href="Review{{sfx}}.dc.html" aria-current="{{navReview}}"><span>Prüfliste</span><span class="badge" aria-label="{{openCount}} offen">{{openCount}}</span></a>
+    </nav>
+    <div class="acct">
+      <span class="who">{{who}}</span>
+      <button class="tbtn" type="button" lang="en">English</button>
+      <a class="tbtn" href="Main{{sfx}}.dc.html">Abmelden</a>
+    </div>
+    <details class="menu">
+      <summary aria-label="Menü"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h14M4 11h14M4 16h14"></path></svg></summary>
+      <div class="pop">
+        <span class="who">Angemeldet als {{who}}</span>
+        <button type="button" lang="en">English</button>
+        <a href="Main{{sfx}}.dc.html">Abmelden</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main class="page">
+  <div class="pagehead">
+    <div>
+      <h1>Prüfliste</h1>
+      <p class="sub">{{summary}}</p>
+    </div>
+  </div>
+
+  <div class="master" data-view="{{view}}">
+    <div class="qcol">
+      <p class="muted small">Ältester Fall oben. Kein Fall wird gebucht, bevor Sie entschieden haben.</p>
+      <nav aria-label="Offene Fälle">
+        <ul class="queue">
+          <sc-for list="{{cases}}" as="c" hint-placeholder-count="4">
+            <li><a href="#fall" aria-current="{{c.current}}" onClick="{{c.pick}}">
+              <span class="top"><strong>{{c.vendor}}</strong><span class="{{c.tag}}">{{c.state}}</span></span>
+              <span class="small">{{c.reason}}</span>
+              <span class="mono muted small">{{c.number}}, {{c.gross}}</span>
+            </a></li>
+          </sc-for>
+        </ul>
+      </nav>
+    </div>
+
+    <article class="case" id="fall" aria-labelledby="case-h">
+      <button class="btn plain only-phone" type="button" onClick="{{toList}}"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 3L5 8l5 5"></path></svg>Alle Fälle</button>
+      <div class="head">
+        <div class="stack tight">
+          <h2 id="case-h">{{k.vendor}}</h2>
+          <p class="muted">{{k.number}}, {{k.grossTxt}}, eingegangen am {{k.received}}</p>
+        </div>
+        <a href="Invoice{{sfx}}.dc.html">Rechnung ansehen</a>
+      </div>
+
+      <section class="step" data-state="{{st.why}}" aria-labelledby="why-h">
+        <h3 id="why-h"><sc-if value="{{st.whyDone}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg></sc-if><span class="lbl">Grund lesen</span><span class="state">{{st.whyTxt}}</span></h3>
+        <p><strong>{{k.reason}}</strong></p>
+        <p class="mono muted small">{{k.code}}: {{k.message}}</p>
+        <sc-if value="{{k.iban}}" hint-placeholder-val="{{ true }}">
+          <div class="scroll">
+            <table class="t compact list iban">
+              <tbody>
+                <tr><th scope="row">In den Stammdaten</th><td>DE09 1001 0010 1234 5678 90</td></tr>
+                <tr><th scope="row">Auf der Rechnung</th><td>DE67 7002 0270 2233 4455 66 <span class="tag bad">anders</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="note bad" role="note">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 2l9 16H2z"></path><path d="M11 8v4.5M11 15v.5"></path></svg>
+            <div class="grow"><strong>Neue Bankverbindung zuerst bestätigen.</strong><span class="small">Rufen Sie den Lieferanten unter der Nummer aus den Stammdaten an, nicht unter Angaben auf der Rechnung. Erst danach freigeben.</span></div>
+          </div>
+        </sc-if>
+      </section>
+
+      <section class="step" data-state="{{st.prop}}" aria-labelledby="prop-h" aria-live="polite">
+        <h3 id="prop-h"><sc-if value="{{st.propDone}}" hint-placeholder-val="{{ true }}"><svg width="18" height="18" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg></sc-if><span class="lbl">Vorschlag holen</span><span class="state">{{st.propTxt}}</span></h3>
+        <sc-if value="{{noProposal}}" hint-placeholder-val="{{ false }}">
+          <p class="muted">Der Assistent liest Rechnung, Bestellung und Regeltexte und schlägt eine Aktion vor. Er bucht nichts.</p>
+          <div><button class="btn primary" type="button" onClick="{{ask}}">Assistenten fragen</button></div>
+        </sc-if>
+        <sc-if value="{{asking}}" hint-placeholder-val="{{ false }}">
+          <div class="skel" role="status" aria-label="Assistent arbeitet"><span class="muted small">Liest Rechnung, Bestellung und Regeln.</span><i></i><i></i><i></i></div>
+        </sc-if>
+        <sc-if value="{{hasProposal}}" hint-placeholder-val="{{ true }}">
+          <div class="stack">
+            <div class="stack tight">
+              <p><span class="muted">Vorschlag:</span> <strong>{{p.action}}</strong></p>
+              <p class="muted small">Konto {{k.glTxt}}</p>
+            </div>
+            <div class="stack tight">
+              <span class="muted small">Begründung des Modells, auf Englisch</span>
+              <p lang="en">{{p.explanation}}</p>
+            </div>
+            <div class="row">
+              <span class="muted small">Belegt durch</span>
+              <sc-for list="{{p.cites}}" as="r" hint-placeholder-count="1">
+                <button type="button" class="cite" aria-expanded="{{r.open}}" onClick="{{r.toggle}}">{{r.id}}</button>
+              </sc-for>
+            </div>
+            <sc-if value="{{citeText}}" hint-placeholder-val="{{ false }}">
+              <blockquote class="quote" lang="en">{{citeText}}</blockquote>
+            </sc-if>
+            <sc-if value="{{p.email}}" hint-placeholder-val="{{ false }}">
+              <div class="stack tight">
+                <div class="row between"><span><strong>E-Mail an den Lieferanten</strong> <span class="muted small">Entwurf, wird nicht versendet</span></span><button class="btn" type="button" onClick="{{copy}}">{{copyLabel}}</button></div>
+                <pre class="mail">{{p.email}}</pre>
+              </div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </section>
+
+      <section class="step" data-state="{{st.dec}}" aria-labelledby="dec-h">
+        <h3 id="dec-h"><sc-if value="{{st.decDone}}" hint-placeholder-val="{{ false }}"><svg width="18" height="18" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg></sc-if><span class="lbl">Entscheiden</span><span class="state">{{st.decTxt}}</span></h3>
+        <sc-if value="{{noDecision}}" hint-placeholder-val="{{ false }}">
+          <p class="muted small">Entscheiden können Sie, sobald ein Vorschlag vorliegt.</p>
+        </sc-if>
+        <sc-if value="{{showButtons}}" hint-placeholder-val="{{ true }}">
+          <div class="decide">
+            <div class="choice"><button class="btn primary" type="button" onClick="{{openApprove}}" disabled="{{noDecision}}">Freigeben</button><span class="why">Bucht so, wie es unten steht.</span></div>
+            <div class="choice"><button class="btn" type="button" onClick="{{openCorrect}}" disabled="{{noDecision}}">Korrigieren</button><span class="why">Gelesene Werte ändern, dann buchen.</span></div>
+            <div class="choice"><button class="btn danger" type="button" onClick="{{openReject}}" disabled="{{noDecision}}">Ablehnen</button><span class="why">Nicht buchen. Die E-Mail senden Sie selbst.</span></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{panelApprove}}" hint-placeholder-val="{{ false }}">
+          <div class="sheet">
+            <strong>So buchen?</strong>
+            <div class="scroll"><table class="t compact">
+              <thead><tr><th scope="col">Konto</th><th scope="col" class="num">Netto</th><th scope="col" class="num">USt</th><th scope="col" class="num">Brutto</th><th scope="col">Fällig</th></tr></thead>
+              <tbody><tr><td>{{k.glTxt}}</td><td class="num">{{k.netTxt}}</td><td class="num">{{k.vatTxt}}</td><td class="num">{{k.grossTxt}}</td><td>{{k.dueTxt}}</td></tr></tbody>
+            </table></div>
+            <sc-if value="{{against}}" hint-placeholder-val="{{ false }}"><p>Der Assistent rät zu „{{p.action}}“. Sie können trotzdem buchen.</p></sc-if>
+            <sc-if value="{{k.iban}}" hint-placeholder-val="{{ false }}">
+              <label class="confirm" for="iban-ok"><input id="iban-ok" type="checkbox" checked="{{confirmed}}" onChange="{{toggleConfirm}}"><span>Ich habe die neue IBAN beim Lieferanten über einen bekannten Kontakt bestätigt. Mein Name wird mit der Buchung gespeichert.</span></label>
+            </sc-if>
+            <div class="row"><button class="btn primary" type="button" onClick="{{approve}}" disabled="{{approveBlocked}}">Jetzt buchen</button><button class="btn" type="button" onClick="{{closePanel}}">Abbrechen</button></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{panelCorrect}}" hint-placeholder-val="{{ false }}">
+          <div class="sheet">
+            <strong>Gelesene Werte korrigieren</strong>
+            <p class="muted small">Sie korrigieren, was das System gelesen hat, nicht die Rechnung des Lieferanten. Fehlt eine Pflichtangabe, lehnen Sie ab und fordern eine neue Rechnung an.</p>
+            <div class="fields">
+              <label class="field" for="c-gl">Konto<select id="c-gl" value="{{corr.gl}}" onChange="{{setGl}}"><sc-for list="{{accounts}}" as="a" hint-placeholder-count="4"><option value="{{a.no}}">{{a.label}}</option></sc-for></select></label>
+              <label class="field" for="c-net">Netto<input id="c-net" inputmode="decimal" value="{{corr.net}}" onInput="{{setNet}}"></label>
+              <label class="field" for="c-vat">Umsatzsteuer<input id="c-vat" inputmode="decimal" value="{{corr.vat}}" onInput="{{setVat}}"></label>
+              <label class="field" for="c-gross">Brutto<input id="c-gross" inputmode="decimal" value="{{corr.gross}}" onInput="{{setGross}}"></label>
+              <label class="field" for="c-due">Fällig<input id="c-due" type="date" value="{{corr.due}}" onInput="{{setDue}}"></label>
+            </div>
+            <p class="{{sumCls}}" role="status">{{sumText}}</p>
+            <div class="row"><button class="btn primary" type="button" onClick="{{saveCorrect}}" disabled="{{correctBlocked}}">Korrigieren und buchen</button><button class="btn" type="button" onClick="{{closePanel}}">Abbrechen</button></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{panelReject}}" hint-placeholder-val="{{ false }}">
+          <div class="sheet bad">
+            <strong>Rechnung ablehnen? Sie wird nicht gebucht.</strong>
+            <p class="small">Kopieren Sie den E-Mail-Entwurf oben und senden Sie ihn selbst. Das System versendet nichts.</p>
+            <div class="row"><button class="btn danger" type="button" onClick="{{reject}}">Ablehnen</button><button class="btn" type="button" onClick="{{closePanel}}">Abbrechen</button></div>
+          </div>
+        </sc-if>
+
+        <sc-if value="{{doneBooked}}" hint-placeholder-val="{{ false }}">
+          <div class="receipt" role="status">
+            <h2><svg width="22" height="22" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg>{{doneTitle}}</h2>
+            <p>{{doneText}}</p>
+            <div><button class="btn primary" type="button" onClick="{{nextCase}}">Nächster Fall</button></div>
+          </div>
+        </sc-if>
+        <sc-if value="{{doneRejected}}" hint-placeholder-val="{{ false }}">
+          <div class="sheet" role="status">
+            <h2>Abgelehnt, nicht gebucht</h2>
+            <p class="muted">{{k.number}} bleibt ohne Buchung. Die E-Mail senden Sie selbst.</p>
+            <div><button class="btn primary" type="button" onClick="{{nextCase}}">Nächster Fall</button></div>
+          </div>
+        </sc-if>
+      </section>
+
+      <section class="step" aria-labelledby="hist-h">
+        <h3 id="hist-h"><span class="lbl">Frühere Rechnungen des Lieferanten</span></h3>
+        <div class="scroll"><table class="t compact">
+          <thead><tr><th scope="col">Rechnungsnummer</th><th scope="col">Datum</th><th scope="col" class="num">Brutto</th><th scope="col">Konto</th></tr></thead>
+          <tbody><sc-for list="{{k.history}}" as="h" hint-placeholder-count="2"><tr><td class="mono">{{h.no}}</td><td>{{h.date}}</td><td class="num">{{h.gross}}</td><td>{{h.gl}}</td></tr></sc-for></tbody>
+        </table></div>
+      </section>
+    </article>
+  </div>
+  <p class="muted small gap">Beispieldaten: alle Firmen, USt-IdNr. und IBAN sind erfunden.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"sfx":{"editor":null,"default":""},"start":{"editor":null,"default":"case"},"$preview":{"width":1280,"height":1700}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { sel: 1019, view: p.start ?? 'case', asked: {}, asking: null, panel: null, done: {}, confirmed: false, cite: null, copied: false, corr: null };
+    this.timers = [];
+  }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); }
+  cases() {
+    const mail = (no, date, req) => `Sehr geehrte Damen und Herren,\n\nzu Ihrer Rechnung ${no} vom ${date} bitten wir um eine korrigierte Rechnung: ${req}\n\nMit freundlichen Grüßen\nKreditorenbuchhaltung`;
+    return [
+      { id: 1011, vendor: 'Muster Bürobedarf GmbH', number: 'RE-2026-0412', received: '28.10.2026', net: '448,00', vat: '85,12', gross: '533,12', due: '2026-11-25', gl: '4930',
+        reason: 'Preis außerhalb der Toleranz', code: 'PRICE_OUTSIDE_TOLERANCE', message: 'unit price deviates more than 2% from the PO: lines 1', iban: false,
+        history: [['RE-2026-0377', '12.08.2026', '249,90 €', '4930'], ['RE-2026-0301', '09.07.2026', '512,40 €', '4930']],
+        preset: true, proposal: { action: 'request_correction', cites: ['AP-price-tolerance'],
+          explanation: 'The unit price of 112.00 EUR is 6.7 % above the ordered 105.00 EUR; the policy allows 2 %.',
+          email: mail('RE-2026-0412', '26.10.2026', 'Der Stückpreis von 112,00 EUR weicht vom bestellten Preis von 105,00 EUR ab (Bestellung PO-2026-0117).') } },
+      { id: 1001, vendor: 'Muster Druck & Werbung GmbH', number: 'MDW-26-0558', received: '29.10.2026', net: '420,00', vat: '79,80', gross: '499,80', due: '2026-11-10', gl: '4610',
+        reason: 'USt-IdNr. oder Steuernummer fehlt', code: 'MISSING_VAT_ID', message: '§14 Abs. 4 Nr. 2 seller USt-IdNr or Steuernummer: missing', iban: false,
+        history: [['MDW-26-0412', '30.08.2026', '702,10 €', '4610']],
+        preset: false, proposal: { action: 'request_correction', cites: ['UStG-14-4', 'AP-mandatory-content'],
+          explanation: 'The invoice states neither the seller’s VAT id nor a tax number, which § 14 Abs. 4 UStG requires on an invoice above 250 EUR.',
+          email: mail('MDW-26-0558', '27.10.2026', 'Es fehlen Ihre Umsatzsteuer-Identifikationsnummer oder Ihre Steuernummer.') } },
+      { id: 1019, vendor: 'Beispiel IT-Service GmbH', number: 'IT-26-0957', received: '30.10.2026', net: '980,00', vat: '186,20', gross: '1.166,20', due: '2026-11-28', gl: '4806',
+        reason: 'Bankverbindung geändert', code: 'BANK_DETAILS_CHANGED', message: 'invoice IBAN ...5566 differs from master record ...7890', iban: true,
+        history: [['IT-26-0931', '27.10.2026', '1.487,50 €', '4806'], ['IT-26-0874', '28.09.2026', '1.487,50 €', '4806']],
+        preset: true, proposal: { action: 'escalate', cites: ['AP-bank-details'], email: '',
+          explanation: 'The IBAN on the invoice differs from the vendor master record. The change must be confirmed with the vendor through a known channel before payment, which a person does.' } },
+      { id: 1017, vendor: 'Muster Logistik GmbH', number: 'ML-118204', received: '01.11.2026', net: '386,40', vat: '73,42', gross: '459,82', due: '2026-11-12', gl: '4910',
+        reason: 'Mögliche Doppelrechnung', code: 'DUPLICATE_INVOICE', message: 'invoice ML-118204 from DE100000032 was already received', iban: false,
+        history: [['ML-118204', '29.10.2026', '459,82 €', '4910'], ['ML-117960', '30.09.2026', '389,80 €', '4910']],
+        preset: false, proposal: { action: 'reject', cites: ['AP-duplicates'], email: '',
+          explanation: 'Invoice ML-118204 from the same seller was already received on 2026-10-30 and booked; a duplicate is not booked.' } },
+    ];
+  }
+  renderVals() {
+    const ACTION = { escalate: 'An eine Person geben', request_correction: 'Korrektur anfordern', reject: 'Ablehnen', approve_booking: 'Buchen' };
+    const RULES = {
+      'AP-bank-details': 'If the IBAN on the invoice differs from the IBAN in the vendor master record, the invoice always goes to review (BANK_DETAILS_CHANGED), whatever the other checks say. The reviewer confirms the change with the vendor by a known channel before it is accepted.',
+      'AP-price-tolerance': 'The unit price on the invoice may differ from the purchase order price by at most 2 percent in either direction. A larger deviation goes to review (PRICE_OUTSIDE_TOLERANCE).',
+      'AP-mandatory-content': 'Invoices must carry the details required by §14 Abs. 4 UStG. Invoices up to a gross amount of 250 EUR need fewer details (§33 UStDV). A missing mandatory field goes to review; the reviewer asks the vendor for a corrected invoice.',
+      'AP-duplicates': 'An invoice is a duplicate if the same seller VAT id and invoice number were received before, or if the same seller sent the same gross amount with an issue date within 7 days of an earlier invoice. Duplicates are not booked (DUPLICATE_INVOICE).',
+      'UStG-14-4': '§ 14 Abs. 4 UStG: der Gesetzestext kommt aus der Regeldatenbank (rule_chunks).',
+    };
+    const ACCOUNTS = { '4610': 'Werbekosten', '4806': 'Wartungskosten für Hard- und Software', '4910': 'Porto', '4930': 'Bürobedarf' };
+    const s = this.state;
+    const all = this.cases();
+    const k0 = all.find((c) => c.id === s.sel);
+    const fmtDate = (d) => d.split('-').reverse().join('.');
+    const k = { ...k0, glTxt: `${k0.gl} ${ACCOUNTS[k0.gl]}`, netTxt: `${k0.net} €`, vatTxt: `${k0.vat} €`, grossTxt: `${k0.gross} €`, dueTxt: fmtDate(k0.due),
+      history: k0.history.map(([no, date, gross, gl]) => ({ no, date, gross, gl })) };
+    const doneRec = s.done[k0.id];
+    const done = doneRec && doneRec.how;
+    const has = k0.preset || !!s.asked[k0.id];
+    const pr = k0.proposal;
+    const p = { action: ACTION[pr.action], explanation: pr.explanation, email: pr.email,
+      cites: pr.cites.map((id) => ({ id, open: s.cite === id, toggle: () => this.setState({ cite: s.cite === id ? null : id }) })) };
+    const asking = s.asking === k0.id;
+    const status = [has ? 'done' : 'now', has ? 'done' : asking ? 'now' : 'wait', done ? 'done' : has ? 'now' : 'wait'];
+    const WORD = { done: 'erledigt', now: 'jetzt', wait: 'danach' };
+    const st = { why: status[0], prop: status[1], dec: status[2],
+      whyDone: status[0] === 'done', propDone: status[1] === 'done', decDone: status[2] === 'done',
+      whyTxt: WORD[status[0]], propTxt: WORD[status[1]], decTxt: WORD[status[2]] };
+    const cents = (v) => Math.round(parseFloat(String(v).replace(/\./g, '').replace(',', '.')) * 100);
+    const euro = (c) => (c / 100).toLocaleString('de-DE', { minimumFractionDigits: 2 }) + ' €';
+    const base = { gl: k0.gl, net: k0.net, vat: k0.vat, gross: k0.gross, due: k0.due };
+    const corr = s.corr || base;
+    const sum = cents(corr.net) + cents(corr.vat);
+    const valid = [corr.net, corr.vat, corr.gross].every((v) => /^\d{1,3}(\.?\d{3})*(,\d{1,2})?$/.test(String(v).trim()));
+    const sumOk = valid && sum === cents(corr.gross);
+    const changes = Object.keys(base).filter((f) => String(corr[f]).trim() !== String(base[f])).length;
+    let sumText = changes ? `Summe stimmt. ${changes} Änderung(en) werden mit Ihrem Namen gespeichert.` : 'Noch kein Wert geändert.';
+    if (!valid) sumText = 'Beträge bitte als Zahl mit Komma eingeben, zum Beispiel 1.166,20.';
+    else if (!sumOk) sumText = `Netto plus Umsatzsteuer ergibt ${euro(sum)}, nicht ${euro(cents(corr.gross))}. Bitte angleichen.`;
+    const setCorr = (f) => (e) => this.setState({ corr: { ...corr, [f]: e.target.value } });
+    const reset = { panel: null, confirmed: false, cite: null, copied: false, corr: null };
+    const textFor = (how) => how === 'corrected'
+      ? `${k0.number} gebucht auf ${corr.gl} ${ACCOUNTS[corr.gl]}: Netto ${corr.net} €, USt ${corr.vat} €, Brutto ${corr.gross} €, fällig ${fmtDate(corr.due)}. ${changes} Korrektur(en) gespeichert.`
+      : `${k0.number} gebucht auf ${k.glTxt}: Netto ${k.netTxt}, USt ${k.vatTxt}, Brutto ${k.grossTxt}, fällig ${k.dueTxt}.${k0.iban ? ' Die IBAN-Bestätigung ist mit Ihrem Namen gespeichert.' : ''}`;
+    const finish = (how) => this.setState({ done: { ...s.done, [k0.id]: { how, text: textFor(how) } }, panel: null });
+    const openIds = all.filter((c) => !s.done[c.id]).map((c) => c.id);
+    const cases = all.map((c) => {
+      const d = s.done[c.id] && s.done[c.id].how;
+      return { vendor: c.vendor, number: c.number, gross: `${c.gross} €`, reason: c.reason,
+        state: d ? (d === 'rejected' ? 'Abgelehnt' : 'Gebucht') : 'Offen', tag: d ? (d === 'rejected' ? 'tag off' : 'tag ok') : 'tag review',
+        current: c.id === s.sel ? 'page' : 'false',
+        pick: (e) => { e.preventDefault(); this.setState({ sel: c.id, view: 'case', ...reset }); } };
+    });
+    return {
+      appClass: this.props.dark ? 'app dark' : 'app light', sfx: this.props.sfx ?? '', view: s.view, cases, k, p, st,
+      who: 'A. Meyer (Freigabe)', navInbox: 'false', navReview: 'page',
+      openCount: openIds.length, summary: `${openIds.length} offen, ${all.length - openIds.length} erledigt.`,
+      toList: () => this.setState({ view: 'list' }),
+      noProposal: !has && s.asking !== k0.id, asking: s.asking === k0.id, hasProposal: has,
+      citeText: s.cite && pr.cites.includes(s.cite) ? RULES[s.cite] : '',
+      copyLabel: s.copied ? 'Kopiert' : 'Kopieren',
+      copy: () => { navigator.clipboard?.writeText(pr.email).catch(() => {}); this.setState({ copied: true }); },
+      ask: () => {
+        const id = k0.id;
+        this.setState({ asking: id });
+        this.timers.push(setTimeout(() => this.setState({ asking: null, asked: { ...this.state.asked, [id]: true } }), 1800));
+      },
+      showButtons: !s.panel && !done, noDecision: !has,
+      panelApprove: s.panel === 'approve' && !done, panelCorrect: s.panel === 'correct' && !done, panelReject: s.panel === 'reject' && !done,
+      against: pr.action !== 'approve_booking', confirmed: s.confirmed, approveBlocked: k0.iban && !s.confirmed,
+      toggleConfirm: (e) => this.setState({ confirmed: e.target.checked }),
+      openApprove: () => this.setState({ panel: 'approve' }),
+      openCorrect: () => this.setState({ panel: 'correct', corr: base }),
+      openReject: () => this.setState({ panel: 'reject' }),
+      closePanel: () => this.setState(reset),
+      approve: () => finish('approved'), reject: () => finish('rejected'), saveCorrect: () => finish('corrected'),
+      corr, accounts: Object.entries(ACCOUNTS).map(([no, name]) => ({ no, label: `${no} ${name}` })),
+      setGl: setCorr('gl'), setNet: setCorr('net'), setVat: setCorr('vat'), setGross: setCorr('gross'), setDue: setCorr('due'),
+      sumText, sumCls: valid && sumOk ? 'muted small' : 'err small', correctBlocked: !sumOk || changes === 0,
+      doneBooked: done === 'approved' || done === 'corrected', doneRejected: done === 'rejected',
+      doneTitle: done === 'corrected' ? 'Korrigiert gebucht' : 'Nach Prüfung gebucht', doneText: doneRec ? doneRec.text : '',
+      nextCase: () => { const next = all.find((c) => !s.done[c.id] && c.id !== k0.id); if (next) this.setState({ sel: next.id, ...reset }); else this.setState({ view: 'list' }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

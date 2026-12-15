@@ -1,0 +1,151 @@
+{
+ "v": 3,
+ "createdOnFiles": {
+  "v": 1,
+  "at": "2026-12-15T10:00:00Z"
+ },
+ "title": "Rechnungseingang UI design",
+ "launch": {
+  "view": "canvas"
+ },
+ "pages": [],
+ "boards": {
+  "Main.dc.html": {
+   "x": 0,
+   "y": 0,
+   "w": 1280,
+   "h": 4000,
+   "title": "Start und Anmeldung, Desktop",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Main-phone.dc.html": {
+   "x": 1360,
+   "y": 0,
+   "w": 390,
+   "h": 6200,
+   "title": "Start und Anmeldung, Telefon",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Inbox.dc.html": {
+   "x": 0,
+   "y": 6320,
+   "w": 1280,
+   "h": 1300,
+   "title": "Eingang, Desktop",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Inbox-phone.dc.html": {
+   "x": 1360,
+   "y": 6320,
+   "w": 390,
+   "h": 1900,
+   "title": "Eingang, Telefon",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Invoice.dc.html": {
+   "x": 0,
+   "y": 8340,
+   "w": 1280,
+   "h": 1600,
+   "title": "Rechnung RE-2026-0412: Felder und Prüfungen, Desktop",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Invoice-phone.dc.html": {
+   "x": 1360,
+   "y": 8340,
+   "w": 390,
+   "h": 2700,
+   "title": "Rechnung RE-2026-0412: Felder und Prüfungen, Telefon",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Review.dc.html": {
+   "x": 0,
+   "y": 11160,
+   "w": 1280,
+   "h": 1700,
+   "title": "Prüfliste: Fall und Entscheidung, Desktop",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "Review-phone.dc.html": {
+   "x": 1360,
+   "y": 11160,
+   "w": 390,
+   "h": 2400,
+   "title": "Prüfliste: Fall und Entscheidung, Telefon",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "States.dc.html": {
+   "x": 0,
+   "y": 13680,
+   "w": 1280,
+   "h": 1600,
+   "title": "Zustände: leer, Fehler, läuft, Rolle, Sitzung, Desktop",
+   "expand": "fill",
+   "is_interactive": true
+  },
+  "States-phone.dc.html": {
+   "x": 1360,
+   "y": 13680,
+   "w": 390,
+   "h": 2500,
+   "title": "Zustände: leer, Fehler, läuft, Rolle, Sitzung, Telefon",
+   "expand": "fill",
+   "is_interactive": true
+  }
+ },
+ "order": [
+  "Main.dc.html",
+  "Main-phone.dc.html",
+  "Inbox.dc.html",
+  "Inbox-phone.dc.html",
+  "Invoice.dc.html",
+  "Invoice-phone.dc.html",
+  "Review.dc.html",
+  "Review-phone.dc.html",
+  "States.dc.html",
+  "States-phone.dc.html"
+ ],
+ "notes": {
+  "design": {
+   "x": -640,
+   "y": 0,
+   "w": 560,
+   "size": "m",
+   "fill": "yellow",
+   "text": "Design: one idea, a paper invoice and a highlighter\n\nYellow (#ffdf3d) is the only accent. It marks what needs a person's eyes and nothing else: the evidence on the page, the selected field, the current step of a case, the current page in the navigation, invoices to review. Everything else is ink on white (#16191d on #ffffff), or light ink on graphite at night. Green means booked and red means error or danger; each status also has its own icon and word.\n\nType: the system UI font for text, the system monospace for codes, IBAN and rule ids. No web fonts, because the app loads only its own files. Tabular figures for amounts.\n\nSurfaces: no cards. Ruled ledger tables (an ink rule under the header, hairlines between rows), whitespace and dividers. The paper is the only object with a shadow, and on the landing page it stands in 3D perspective.\n\nContrast: every text and control pair passes WCAG 2.2 AA in both themes."
+  },
+  "phone": {
+   "x": -640,
+   "y": 1100,
+   "w": 560,
+   "size": "m",
+   "fill": "blue",
+   "text": "Phone first (below 720 px), the same HTML rearranged by one stylesheet\n\n- Nothing is pinned: no bottom tab bar, no sticky preview, no floating decision bar. The two app links sit in the top bar.\n- Inbox rows become a plain list: vendor and amount, then number, format and date, then status and reason.\n- Invoice: when you tap a field, a window onto the page opens under it with the evidence marked. The whole page follows after the fields.\n- Review: list first, then the case with a link back; the three decisions stay in the page flow.\n- Upload offers the camera; a photo takes the scan path (OCR).\n- Touch targets are 44 px or more, inputs 16 px, so nothing needs zooming.\n\nEach phone artboard imports its desktop screen, so the two cannot drift apart."
+  },
+  "build": {
+   "x": -640,
+   "y": 2100,
+   "w": 560,
+   "size": "m",
+   "fill": "gray",
+   "text": "How each interaction is built in A6b-2 (no inline script or style, SPEC 3.14)\n\n- Filter, tabs, case selection: links with a query, htmx swaps the panel.\n- Upload: form POST /invoices; the htmx-request class shows the progress bar; the result line replaces the upload message.\n- Ask the assistant: hx-post /reviews/{id}/agent; the skeleton is the hx-indicator.\n- Approve, Correct, Reject: hx-post to /proposals/{id}/...; the server checks role, CSRF, the IBAN tick and the sum again.\n- Highlighter, phone evidence window, live sum check, IBAN tick enabling the button, copy: one static app.js that sets positions through the CSSOM, which the CSP allows.\n- Project numbers on the landing page: read from reports/*.json when the page renders, never typed into the template.\n- Language: a cookie and a reload. Dark: prefers-color-scheme."
+  },
+  "motion": {
+   "x": -640,
+   "y": 3100,
+   "w": 560,
+   "size": "m",
+   "fill": "green",
+   "text": "Motion only for a change of state\n\nThe highlighter glides to the field you picked; the tab underline slides; a new upload row starts yellow and fades out; a decision's receipt and an opened panel appear in 160 ms; the progress bar and the skeleton show that something is running. Nothing animates on load or on scroll, and nothing lifts on hover. prefers-reduced-motion turns all of it off.\n\nHow to review: press Play on any artboard, switch dark in Tweaks, and comment on any element. Sample data from docs/ui/prototype/data.js, all invented. Dashed underline on the landing page: a placeholder the owner fills in (name, degree, links)."
+  }
+ },
+ "designSystems": []
+}

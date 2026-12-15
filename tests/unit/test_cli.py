@@ -171,7 +171,7 @@ def test_agent_eval_writes_the_report(monkeypatch, tmp_path, capsys):
     ids = {source_id for case in evals.load_cases(cases) for source_id in case["rules"]}
     chunks = [Chunk(source_id, source_id, "") for source_id in ids]
     monkeypatch.setattr(cli, "AGENT_CASES", cases)
-    monkeypatch.setattr(cli, "REPLAY_DIR", FIXTURES / "replay")
+    monkeypatch.setattr(cli, "RECORDED_DIR", FIXTURES / "replay")
     monkeypatch.setattr(rag, "corpus", lambda _raw, _policy: chunks)
     monkeypatch.setenv("LLM_PROVIDER", "replay")
     monkeypatch.chdir(tmp_path)
@@ -181,3 +181,16 @@ def test_agent_eval_writes_the_report(monkeypatch, tmp_path, capsys):
     report = json.loads((tmp_path / "reports" / "agent_eval.json").read_text())
     assert report["model"] == "replay"
     assert f"{report['passed']} of {report['cases']} cases passed" in capsys.readouterr().out
+
+
+def test_agent_eval_replays_the_recorded_evidence_by_default():
+    from einvoice import cli
+
+    args = cli.build_parser().parse_args(["agent-eval"])
+    assert args.replay_dir == cli.RECORDED_DIR
+    assert cli.RECORDED_DIR.parts[:2] == ("evals", "recorded")
+
+
+def test_recording_refuses_a_folder_that_already_holds_fixtures():
+    with pytest.raises(SystemExit, match="already holds replay fixtures"):
+        main(["agent-eval", "--record", "--replay-dir", str(FIXTURES / "replay")])

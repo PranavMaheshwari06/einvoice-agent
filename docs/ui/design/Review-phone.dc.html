@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Prüfliste: Fall und Entscheidung (Telefon)</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/fc6b9bb51744ed957676b102f799ea33">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<dc-import name="Review" sfx="-phone" start="list" dark="{{dark}}" hint-size="390px,2400px"></dc-import>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"$preview":{"width":390,"height":2400}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { dark: !!this.props.dark };
+  }
+}
+</script>
+</body>
+</html>

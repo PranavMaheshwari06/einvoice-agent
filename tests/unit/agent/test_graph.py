@@ -70,6 +70,16 @@ def test_an_approval_of_what_only_the_document_shows_escalates(case_id):
     assert proposal.citations == ["AP-automatic-booking"]
 
 
+@pytest.mark.parametrize("case_id", ["kosit_br_de_15", "unknown_vendor"])
+def test_an_approval_of_a_rejected_document_or_unknown_vendor_escalates(case_id):
+    cited = CASES[case_id]["rules"][0]
+    reply = answer(action="approve_booking", citations=[cited])
+    proposal, _ = run_case(case_id, searched_case(case_id, reply))
+    assert proposal.action == "escalate"
+    assert proposal.reasons == ["UNVERIFIABLE_ACTION"]
+    assert proposal.citations == [cited]
+
+
 def test_an_approval_for_a_reason_the_tools_can_clear_stands():
     reply = answer(action="approve_booking", citations=["AP-automatic-booking"])
     proposal, _ = run_case("low_gl_confidence", searched_case("low_gl_confidence", reply))
