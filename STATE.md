@@ -25,9 +25,9 @@ A6b-1.1 does, in this order:
 4. Migrations for `users`, `sessions`, `audit_log`, `invoice_files`, the roles and grants (SPEC
    3.14 items 1, 2, 5, 10), the persistence functions in `db/db.py`, and the grant tests.
 
-Unit U (the UI design artifact) can run in its own chat at any time before A6b-2.1. Paste:
-`/build U`. The owner comments on the artifact; the approval is recorded here and in
-`docs/ui/brief.md`.
+Unit U (the UI design artifact) is published and waits for the owner's comments and approval
+(link in the Units table). Comments are answered in a chat with `/build U`; the approval is
+recorded here and in `docs/ui/brief.md`. A6b-2.1 starts only after it.
 
 Do not touch: the files under `docs/ui/` until unit U or A6b-2.1.
 
@@ -58,7 +58,7 @@ and `.b` here. A phase box is ticked when its last unit passes.
 | Unit | Status | Branch | Builds | Ends with |
 |---|---|---|---|---|
 | 0 | done 2026-12-15 | `pranav/a6b1-api-security` | plan written into SPEC, STATE, working rules and commands | prompt for A6b-1.1 |
-| U | open | none (hosted design page) | UI design artifact with motion and depth, from `docs/ui/brief.md`, `strings.js` and `data.js`; owner comments and approves | approval date and link here and in `docs/ui/brief.md` |
+| U | waiting for owner approval (published 2026-12-15) | none (hosted design page) | UI design artifact with motion and depth, from `docs/ui/brief.md`, `strings.js` and `data.js`; owner comments and approves. Canvas "Rechnungseingang UI design", https://claude.ai/artifact/H1QxUVLqL1Np5TS3EkzooK (private, version `1797336648-8bb4`): inbox, invoice view, review queue, login and states | approval date and link here and in `docs/ui/brief.md` |
 | A6b-1.1 | next | `pranav/a6b1-api-security` | old-diff reviews, `[open: A5]` closed, A3 and A5 live ticked, `pip-audit`; migrations (users, sessions, audit_log, invoice_files, roles and grants), persistence in `db/db.py`, grant tests | integration green |
 | A6b-1.2 | open | same | `api/main.py` with the endpoints of 3.12 and brief answer 2; login, sessions, roles; CSRF and Origin check; headers; error handler; upload checks with the page cap before `detect_format`; `einvoice user add` | upload, review, approve through the API with a login against Compose Postgres |
 | A6b-1.3 | open | same | agent read-only role and MCP environment, LLM timeouts, no invoice text in logs, hostile-PDF fixtures and the two injection tests, live write-up, `docs/notes/security.md` with the data-flow table (corpus row included), phase reviews | STOP: owner reads the table; A6b-1 box |
@@ -80,11 +80,11 @@ real service.
 - [x] A0 Scaffold: build, live
 - [x] A1 Core (models, parsers, KoSIT client, rules): build; [x] live (R0b live, L1)
 - [x] A2 Data (generator, AP policy, SKR03 subset, migrations): build; [x] live (R0b live, L1; the PDF/A line moved to A9)
-- [x] A3 Extraction (text, OCR, LLM extraction, evidence check): build; [ ] live (R0b, A5)
+- [x] A3 Extraction (text, OCR, LLM extraction, evidence check): build; [x] live (R0b, A5; closed in A6b-1.1)
 - [x] R0a Environment (dev container, Dockerfile, Compose, lockfile): [x] build, [x] live (L1)
 - [x] R0b Catch-up: [x] build (S1), [x] live (L1; the PDF/A line moved to A9)
 - [x] A4 Models + eval: [x] build (S2), [x] live (L1; raw scores, no calibration, owner decision)
-- [ ] A5 Agent: [x] build (S3), [ ] live (L1: recordings done; owner review done 2026-12-05; extraction replies stay local, UNVERIFIED line to A9)
+- [x] A5 Agent: [x] build (S3), [x] live (L1: recordings done; owner review done 2026-12-05; closed in A6b-1.1; extraction replies stay local, UNVERIFIED line to A9)
 - [x] A6a UI design: [x] prototype built (S4), [x] owner approval (2026-12-04, answers in `docs/ui/brief.md`)
 - [ ] A6b-1 API and security base (STOP: the owner reads the LLM data-flow table)
 - [ ] A6b-2 UI and first README (STOP: the owner tries 5 cases)
@@ -246,6 +246,8 @@ One line each: date, decision, reason.
 - 2026-12-15: `docs/GUIDE.md` gets a section per phase at the end of each session (working rules
   and `/check`). Reason: only A6a had one, so R0a, A4 and A5 were missing; they are written now.
 - 2026-12-15: A6b-1.1 review of the A5 diff that reached `main` unreviewed (`/code-review high`, `/security-review`; the security review found nothing). Fixed, each with a test that failed first: the agent guardrail also refuses `approve_booking` for `KOSIT_REJECTED` and `UNKNOWN_VENDOR` (SPEC 3.7 updated; no recorded reply approved either, so `reports/agent_eval.json` is unchanged); `einvoice agent-eval` replays `evals/recorded/gemini-3.5-flash-lite` by default, so a plain run reproduces the committed report instead of overwriting it with the hand-written 32 of 32; `--record` refuses a folder that already holds fixtures and creates a new one. Left as they are: a `request_correction` with an email for the document-only reasons (the approver reads it before anything is sent) and `pull_policy: never` for `mlflow` (`make up` builds the image first; cannot be checked without docker).
+- 2026-12-15: Unit U: the design artifact is a Design canvas (the account's artifact type for UI mock-ups) with four interactive artboards. Look: deep green band (#00463c) as the ground, a white sheet raised over it, lime #e6f5c8 for evidence and booked states, coral for review and errors, a dark switch per artboard; type Inter and Inter Tight, which A6b-2 serves as woff2 from the app's static folder (OFL), since the app loads no outside files. All colours, components and motion sit in one stylesheet of classes, so A6b-2 can serve it under the CSP that forbids `style` attributes; the evidence marker moves its box in percent of the page, the shape the word boxes of brief answer 3 will have. Added beyond the A6a prototype, because SPEC 3.14 needs them in the UI: login, the signed-in user with sign-out, a clerk without the approver role, session expired, upload refused, assistant timeout and an error with a request id. WCAG contrast computed for 22 colour pairs in light and dark; the coral border failed 3:1 (2.74) and got a darker line colour.
+- 2026-12-15: A6b-1.1 closed `[open: A5]` (`evaluate.run_gold`). Run in the dev container over the local `data/synth` (seed 1) with `replay` from `data/synth/replay` and tesseract 5 with `deu`: validation 297 processed (pdf 85, scan 19), test 484 (pdf 115, scan 35), 0 skipped in both, the same counts as the committed `reports/metrics.json`. No integration test was added: the counting rule is covered by `test_pdfs_and_scans_without_replay_are_skipped_and_counted` and the record-then-replay test, and a test over the git-ignored replies would fail on every fresh clone; that gap is the `[open: A9]` replies line. A3 and A5 `live` are ticked: no line tagged A3 or A5 is open.
 
 ## A5 live findings (L1, 2026-11-12, real e5 index, Gemini free tier)
 - Index: `einvoice db index` stored 55 chunks (§ 14 UStG Absätze, AP policy, BR-DE) in pgvector; the
@@ -332,7 +334,6 @@ covers it, and deleting the line.
 - [open: owner] `rules/ustg14.py::check_mandatory_fields`: applies the §33 UStDV small-invoice relief to every invoice with a gross total up to 250 EUR. §33 says that relief does not apply to invoices for services under §§ 3c, 6a and 13b UStG, and the rule does not look at that. Left unchanged on the owner's decision; the README Limitations names the gap. Decide whether the rule should check it.
 - [open: A9] `synth/generate.py`: the ZUGFeRD PDFs (reportlab plus `drafthorse.pdf.attach_xml`) are not valid PDF/A-3. Checked 2026-11-03 with Mustang-CLI 2.26.0 (the jar's sha256 equals GitHub's digest for core-2.26.0), run in a container without network: the control `tests/fixtures/corpus/MustangGnuaccountingBeispielRE-20201121_508.pdf` is PDF/A-3u compliant; `data/synth/invoices/inv_00011.pdf` and `inv_00012.pdf` (seed 1) fail PDF/A-3b on the same two rules, ISO 19005-3 §6.2.11.4.1 (Helvetica and Helvetica-Bold are not embedded) and §6.2.4.3 (DeviceGray without an output intent). The XML of inv_00012 is valid; the XML of inv_00011 fails only on its injected `vat_sum_off`. Mustang exits 0 for inv_00012 although its PDF is invalid, so a check must read the report, not the exit code. The owner accepted this as a limitation on 2026-11-03 and the README Limitations names it; generate.py is unchanged. A9 closes the line by making the generator write PDF/A-3 (embedded fonts, an output intent) or by keeping the README sentence.
 - [open: A9] `extraction/prompts/extract_de.txt`: all 254 validation and test PDFs and scans recorded from gemini-3.5-flash-lite (2026-11-16); field accuracy is in "A5 live findings". The replies sit in the git-ignored `data/synth/replay/`, so a fresh clone cannot reproduce the committed `reports/metrics.json` and CI skips PDFs and scans, while they stay local (owner, 2026-12-05). Committing them alone does not make `metrics.json` reproducible in a fresh clone: that also needs the generated `data/synth`, the MLflow champion and the live validator.
-- [open: A5] `evaluate.run_gold`: PDFs and scans count only where a reply exists under `<dir>/replay/`; scans also need tesseract.
 - [open: A6b] `llm.py`: the `ollama` and `anthropic` branches never reached a provider. The `openai` branch is live-checked with Gemini (tool calls with thought signatures, JSON answers).
 - [open: A6b] `db/db.py::fetch_invoice`, `fetch_purchase_order`, `fetch_vendor_history` and the MCP tools on top: never ran against Postgres; the stdio test only lists the tools. Full use needs stored invoices (A6b).
 - [open: A6b-1] `pip-audit` on `requirements.lock` (2026-12-04): mlflow 3.17.2 has CVE-2026-53995 (path traversal in the FileStore trace endpoint; the advisory text says 3.17.1 and earlier, the fix list says 3.18.0); this stack uses the SQLite store bound to localhost, so it is not reachable now. setuptools 78.1.0 has four advisories (PackageIndex download, sdist manifest on macOS, legacy wheel install on Windows), all build-time paths this project does not use. Raise both with `make lock` in A6b-1 and rerun the tests; torch (CPU wheel) is not on PyPI and was not audited.
