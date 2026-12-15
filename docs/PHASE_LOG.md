@@ -250,3 +250,17 @@ and the kind test are dropped, a first README comes after the UI, the UI design 
 artifact before the templates (unit U), and the browser gate uses Playwright. SPEC 2, 3.12,
 3.14, 4.2, 5, 7 and 8, the working rules and the commands were updated to match. Result: docs
 only, ruff clean. Next: `/build A6b-1.1`, and unit U in its own chat.
+
+## Unit U, UI design artifact (2026-12-15)
+
+Design only, no code. The A6a prototype became a Design canvas on claude.ai with four
+interactive artboards: inbox (filter, language toggle, upload with the four steps), invoice
+view (page beside the fields, a marker that moves to each field's quote, the Checks tab),
+review queue (assistant loading, citations, email draft, Approve with the IBAN gate, Correct
+with the sum check in cents, Reject) and login with the empty, error, loading, role and session
+states that SPEC 3.14 adds. The look is a green band with a raised white sheet, lime for
+evidence, coral for review; motion uses transform and opacity and stops under reduced motion.
+The styling is one stylesheet of classes, as the CSP of A6b-2 needs. WCAG contrast was computed
+for 22 colour pairs: one, the coral border, failed 3:1 and was darkened. Not checked: the
+artboards were read, not rendered in a browser here (the A6b-2 gate renders the real pages).
+Result: published privately; waiting for the owner's comments and approval (STOP).

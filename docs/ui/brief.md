@@ -1,7 +1,7 @@
 # UI brief (phase A6a)
 
-Status: prototype for the owner's review (SPEC 8, A6a STOP). Nothing here is built into the
-package yet; A6b builds the approved version.
+Status: A6a prototype approved 2026-12-04; the design artifact of unit U (section "Design
+artifact") waits for the owner's approval and then is the design source for A6b-2.
 
 Files:
 - `docs/ui/prototype/index.html`: clickable prototype. Open it in a browser, no server needed.
@@ -126,6 +126,37 @@ script). Marking evidence is client-side only.
 
 SPEC 3.14 overrides the brief on login and users (part of the UI) and inline script (none);
 confirmed by the owner.
+
+## Design artifact (unit U, 2026-12-15)
+
+The design source for A6b-2 (SPEC 3.12): a private Design canvas, "Rechnungseingang UI design",
+https://claude.ai/artifact/H1QxUVLqL1Np5TS3EkzooK (version `1797336648-8bb4` at publication).
+It replaces the A6a prototype for look and motion; `strings.js` stays the string list and
+`data.js` the sample data. Each artboard can be played and commented on, and has a dark switch.
+
+| Artboard | Shows | Works in the prototype |
+|---|---|---|
+| Eingang | the band with navigation, signed-in user and sign-out; filter; the inbox table | filter, German/English, upload running the four steps and adding a row |
+| Rechnung RE-2026-0412 | page drawn as paper beside the fields in three groups, lines; Checks tab with verdict, failed check, account probability against 0.90, PO match, KoSIT, passed checks folded | tabs, click a field to move the marker to its quote |
+| Prüfliste | queue of four cases; reasons with the engine message, IBAN comparison, proposal with citations and email draft, vendor history | ask the assistant (loading state), cite toggles, copy, Approve with the IBAN gate, Correct with the sum check in cents, Reject, next case |
+| Anmeldung und Zustände | login, empty queue, upload refused, processing, assistant timeout, clerk without the approver role, error with request id, session expired | login error message |
+
+Depth comes from three layers: the green band as ground, the white sheet raised over it, and
+the invoice page and confirmations above that. Motion uses transform and opacity, 140 to 420 ms,
+and is off under `prefers-reduced-motion`; the list is in the canvas note "Motion and depth".
+All styling sits in one stylesheet of classes (uploaded to the canvas), the shape A6b-2 needs
+under the CSP of SPEC 3.14 item 3; A6b-2 moves the few layout styles of the artboards into it.
+
+Open points for the owner (STOP of unit U):
+1. Colours: the green band, lime for evidence and booked, coral for review and errors.
+2. Type: Inter and Inter Tight, served from the app's static folder (OFL); system fonts instead
+   would save two files.
+3. Screens added beyond the A6a prototype for SPEC 3.14: login, sign-out, role and session
+   states, request id on errors.
+4. The language toggle works on the inbox only, to show the English length; the other
+   artboards are German. The longest-string check is part of the A6b-2 gate.
+
+Approval: pending.
 
 ## Not in this UI
 
