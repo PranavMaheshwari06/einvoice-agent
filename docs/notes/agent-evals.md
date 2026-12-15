@@ -10,7 +10,8 @@ How it works: a case fixes the world the tools see: the invoice summary, review 
 checks, purchase order, vendor history and the source ids `search_rules` returns (for any
 query). `evals.case_tools` builds tools with the names and argument schemas of the MCP tools
 that answer from the case; chunk texts come from `rag.corpus`. `run` calls `graph.propose` per
-case with `ReplayChatModel` (fixture `tests/fixtures/replay/agent_<id>.json`) or the live model,
+case with `ReplayChatModel` (fixture `<replay dir>/agent_<id>.json`: hand-written in
+`tests/fixtures/replay/`, recorded in `evals/recorded/<model>/`, the CLI default) or the live model,
 `score` compares action, guardrail codes and required citations, `summarize` adds the
 always-escalate baseline and lists failures with the full proposal. The report names the model
 and how many fixtures are hand-written or recorded.

@@ -101,6 +101,14 @@ def test_recording_writes_fixtures_that_replay_the_same_run(tmp_path):
     assert again[0][0]["passed"]
 
 
+def test_recording_creates_the_folder_of_a_new_model(tmp_path):
+    case = CASES[0]
+    [(_, messages)] = evals.run([case], replay_model, stand_in_chunks())
+    new_model = tmp_path / "evals" / "recorded" / "new-model"
+    evals.write_fixture(new_model, case, messages, "recorded from openai:new-model")
+    assert evals.replay_file(new_model, case).is_file()
+
+
 def test_replay_report_says_where_the_answers_came_from(tmp_path):
     report = evals.evaluate(
         CASES_FILE, REPLAY_DIR, stand_in_chunks(), Settings(llm_provider="replay"), tmp_path, False

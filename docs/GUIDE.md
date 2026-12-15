@@ -96,7 +96,10 @@ then checks its answer in `finalize`. Guardrails turn the answer into an escalat
 valid JSON, cites a rule text that no tool returned, found no rule text, or approves something it
 could not check (`UNVERIFIABLE_ACTION`, for example a changed IBAN). The agent has no tool that
 books; a person decides. `einvoice agent-eval` runs the 32 cases of `evals/agent_cases.yaml` and
-writes `reports/agent_eval.json` with "escalate everything" as baseline.
+writes `reports/agent_eval.json` with "escalate everything" as baseline. Without options it
+replays the recorded run in `evals/recorded/gemini-3.5-flash-lite/`, so it reproduces the
+committed report; `--record --replay-dir evals/recorded/<model>` records into a new folder and
+refuses one that already holds fixtures.
 
 Two kinds of replay files, and why both exist: `tests/fixtures/replay/` is hand-written and is
 the contract every test relies on; `evals/recorded/<model>/` is what a real model answered and is

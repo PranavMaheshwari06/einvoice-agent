@@ -159,7 +159,9 @@ them in a fixed list and builds the `Decision`.
   action is `escalate` (`INSUFFICIENT_EVIDENCE`). No legal advice beyond the cited text.
   The action is checked against the review reasons (`UNVERIFIABLE_ACTION`, escalate, the
   citations stay): `approve_booking` is refused for `NOT_VALIDATED`, `EVIDENCE_NOT_FOUND` and
-  `LOW_EXTRACTION_CONFIDENCE`, which only the document or the validator can clear; with
+  `LOW_EXTRACTION_CONFIDENCE`, which only the document or the validator can clear, for
+  `KOSIT_REJECTED`, which only a corrected invoice clears, and for `UNKNOWN_VENDOR`, which only
+  the vendor master data clears (added in A6b-1.1 after the review of the A5 diff); with
   `BANK_DETAILS_CHANGED` only `reject` or `escalate` stand and no vendor email is drafted, since
   the AP policy asks for a known channel, not the invoice's sender. Added after the A5 live run.
 - In the app the agent connects to the MCP server via `langchain-mcp-adapters` (stdio). In

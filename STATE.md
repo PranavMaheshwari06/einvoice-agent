@@ -245,6 +245,7 @@ One line each: date, decision, reason.
   GIF. Reason: the gate can be run again after every change, and the container had no browser.
 - 2026-12-15: `docs/GUIDE.md` gets a section per phase at the end of each session (working rules
   and `/check`). Reason: only A6a had one, so R0a, A4 and A5 were missing; they are written now.
+- 2026-12-15: A6b-1.1 review of the A5 diff that reached `main` unreviewed (`/code-review high`, `/security-review`; the security review found nothing). Fixed, each with a test that failed first: the agent guardrail also refuses `approve_booking` for `KOSIT_REJECTED` and `UNKNOWN_VENDOR` (SPEC 3.7 updated; no recorded reply approved either, so `reports/agent_eval.json` is unchanged); `einvoice agent-eval` replays `evals/recorded/gemini-3.5-flash-lite` by default, so a plain run reproduces the committed report instead of overwriting it with the hand-written 32 of 32; `--record` refuses a folder that already holds fixtures and creates a new one. Left as they are: a `request_correction` with an email for the document-only reasons (the approver reads it before anything is sent) and `pull_policy: never` for `mlflow` (`make up` builds the image first; cannot be checked without docker).
 
 ## A5 live findings (L1, 2026-11-12, real e5 index, Gemini free tier)
 - Index: `einvoice db index` stored 55 chunks (§ 14 UStG Absätze, AP policy, BR-DE) in pgvector; the

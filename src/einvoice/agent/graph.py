@@ -42,8 +42,15 @@ GUARDRAIL_EXPLANATIONS = {
     ),
 }
 # The model sees tool results, never the document or the validator report, so it cannot clear
-# these reasons; three recorded A5 runs approved them with an invented check.
-DOCUMENT_REASONS = {"NOT_VALIDATED", "EVIDENCE_NOT_FOUND", "LOW_EXTRACTION_CONFIDENCE"}
+# the first three; three recorded A5 runs approved them with an invented check. A validator
+# rejection is cleared only by a corrected invoice, an unknown vendor only by the master data.
+NO_APPROVAL_REASONS = {
+    "NOT_VALIDATED",
+    "EVIDENCE_NOT_FOUND",
+    "LOW_EXTRACTION_CONFIDENCE",
+    "KOSIT_REJECTED",
+    "UNKNOWN_VENDOR",
+}
 # AP policy "Bank details": a changed IBAN is confirmed through a known channel, never through
 # the invoice's sender, so neither a correction request nor an email to that sender is allowed.
 BANK_CHANGE_ACTIONS = {"reject", "escalate"}
@@ -97,7 +104,7 @@ def check_answer(messages: Sequence[AnyMessage]) -> AgentProposal:
 
 def check_action(proposal: AgentProposal, reasons: list[str]) -> AgentProposal:
     """Refuse actions the model cannot justify from what it saw; its citations stay."""
-    approves_unseen = proposal.action == "approve_booking" and DOCUMENT_REASONS & set(reasons)
+    approves_unseen = proposal.action == "approve_booking" and NO_APPROVAL_REASONS & set(reasons)
     bank_change = "BANK_DETAILS_CHANGED" in reasons
     if approves_unseen or (bank_change and proposal.action not in BANK_CHANGE_ACTIONS):
         return proposal.model_copy(
