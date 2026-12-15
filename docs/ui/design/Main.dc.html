@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Rechnungseingang: Start und Anmeldung</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/7c54c9e4dc69eef058dba8a7770a6159">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{appClass}}">
+<header class="topbar">
+  <div class="in">
+    <span class="brand">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#ffd166" stroke-width="2" aria-hidden="true"><path d="M7 3h10l5 5v17H7z"></path><path d="M17 3v5h5"></path><path d="M11 15l3 3 5-6"></path></svg>
+      <span>Rechnungseingang</span>
+    </span>
+    <button class="btn-bar" type="button">English</button>
+  </div>
+</header>
+
+<section class="hero" aria-labelledby="hero-h">
+  <div class="in">
+    <div>
+      <h1 id="hero-h">Eingangsrechnungen prüfen, bevor sie gebucht werden.</h1>
+      <p class="lead">Rechnungseingang liest XRechnung, ZUGFeRD, PDF und Scans, prüft jede Rechnung gegen § 14 UStG, die Bestellung und die Stammdaten und bucht nur, was alle Prüfungen besteht. Alles andere kommt mit Begründung zu Ihnen.</p>
+      <div class="facts" aria-label="Unterstützte Formate">
+        <span>XRechnung UBL und CII</span><span>ZUGFeRD</span><span>PDF</span><span>Scan oder Foto</span>
+      </div>
+      <ol class="pipe" aria-label="Ablauf einer Rechnung">
+        <li class="st"><b>1 Erkennen</b><span>XML, PDF oder Bild, am Inhalt erkannt</span></li>
+        <li class="st"><b>2 Lesen</b><span>Felder aus dem XML oder vom Seitentext, mit Fundstelle</span></li>
+        <li class="st"><b>3 Prüfen</b><span>Pflichtangaben, Rechnen, Bestellung, IBAN, Doppelte</span></li>
+        <li class="st"><b>4 Entscheiden</b><span>Regeln entscheiden; ein Modell schlägt nur das Konto vor</span></li>
+      </ol>
+      <div class="outcomes">
+        <div class="a"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 10.5l4 4 8-9"></path></svg>Alles bestanden: automatisch gebucht</div>
+        <div class="r"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M10 2l8 8-8 8-8-8z"></path></svg>Etwas offen: zur Prüfung, mit Grund</div>
+      </div>
+    </div>
+
+    <form class="login" onSubmit="{{login}}" aria-labelledby="login-h" novalidate="{{ true }}">
+      <div class="stack tight">
+        <h2 id="login-h">Anmelden</h2>
+        <p class="muted small">Für Sachbearbeitung und Freigabe. Konten legt die Administration an.</p>
+      </div>
+      <label class="field" for="user">Benutzername<input id="user" name="username" autocomplete="username" value="{{user}}" onInput="{{setUser}}"></label>
+      <label class="field" for="pw">Passwort<input id="pw" name="password" type="password" autocomplete="current-password" value="{{pw}}" onInput="{{setPw}}"></label>
+      <sc-if value="{{failed}}" hint-placeholder-val="{{ false }}">
+        <p class="err" role="alert">Benutzername oder Passwort falsch.</p>
+      </sc-if>
+      <sc-if value="{{signedIn}}" hint-placeholder-val="{{ false }}">
+        <a class="btn primary block" href="Inbox{{sfx}}.dc.html">Weiter zum Eingang</a>
+      </sc-if>
+      <sc-if value="{{notSignedIn}}" hint-placeholder-val="{{ true }}">
+        <button class="btn primary block" type="submit">Anmelden</button>
+      </sc-if>
+      <p class="muted small">Die Sitzung endet nach 8 Stunden ohne Abmeldung.</p>
+    </form>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="how-h">
+  <h2 id="how-h">So arbeiten Sie damit</h2>
+  <p class="intro">Ein Durchgang dauert so lange, wie Sie für die Fälle brauchen, die das System nicht beweisen kann. Alles andere ist schon gebucht.</p>
+  <ol class="how">
+    <li><h3>Rechnung hochladen</h3><p>Im Eingang als Datei oder, am Telefon, als Foto. Die Prüfung läuft sofort.</p></li>
+    <li><h3>Prüfliste öffnen</h3><p>Jeder Fall nennt seinen Grund in Worten und mit der Meldung der Regel.</p></li>
+    <li><h3>Assistent fragen</h3><p>Er schlägt eine Aktion vor, belegt sie mit Regeltexten und entwirft die E-Mail an den Lieferanten.</p></li>
+    <li><h3>Entscheiden</h3><p>Freigeben, Korrigieren oder Ablehnen. Gebucht wird erst nach Ihrem Klick.</p></li>
+  </ol>
+</section>
+
+<section class="band" aria-label="Woher jeder Wert kommt und Grenzen">
+  <div class="two">
+    <div class="card stack">
+      <h2>Jeder Wert zeigt, woher er kommt</h2>
+      <p class="muted">Bei XML das Element der Norm (BT-Nummer), bei PDF und Scan die Stelle auf der Seite, gelb markiert, mit der Sicherheit des Lesens. So prüfen Sie einen Wert mit einem Blick, statt die Rechnung neu zu lesen.</p>
+      <div class="row"><span class="chip ok"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg>Automatisch gebucht</span><span class="chip warn"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1.5l5.5 5.5L7 12.5 1.5 7z"></path></svg>Zu prüfen</span><span class="chip bad"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3v5M7 10.5v.5"></path></svg>Fehler</span></div>
+    </div>
+    <div class="card stack">
+      <h2>Grenzen</h2>
+      <ul class="limits">
+        <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 2l7.5 13h-15z"></path><path d="M9 7v3.5M9 13v.5"></path></svg><span>Nur Beispieldaten: alle Firmen, IBAN und USt-IdNr. sind erfunden.</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 2l7.5 13h-15z"></path><path d="M9 7v3.5M9 13v.5"></path></svg><span>Der Assistent schlägt nur vor. Regeln entscheiden, Personen buchen.</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 2l7.5 13h-15z"></path><path d="M9 7v3.5M9 13v.5"></path></svg><span>E-Mails an Lieferanten sind Entwürfe. Das System versendet nichts.</span></li>
+        <li><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 2l7.5 13h-15z"></path><path d="M9 7v3.5M9 13v.5"></path></svg><span>Aus PDF, Scan und Foto liest das System unsicherer als aus XML; unsichere Felder gehen zur Prüfung.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="in">
+    <span>einvoice-agent · Projekt mit Beispieldaten</span>
+    <span>Lädt keine fremden Dateien: Schriften und Skripte kommen vom eigenen Server.</span>
+  </div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"sfx":{"editor":null,"default":""},"$preview":{"width":1280,"height":1600}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { user: '', pw: '', failed: false, signedIn: false };
+  }
+  renderVals() {
+    const s = this.state;
+    return {
+      appClass: this.props.dark ? 'app dark' : 'app light', sfx: this.props.sfx ?? '',
+      user: s.user, pw: s.pw, failed: s.failed, signedIn: s.signedIn, notSignedIn: !s.signedIn,
+      setUser: (e) => this.setState({ user: e.target.value, failed: false }),
+      setPw: (e) => this.setState({ pw: e.target.value, failed: false }),
+      // Prototype only: empty fields show the error, anything else signs in.
+      login: (e) => { e.preventDefault(); const ok = s.user.trim() && s.pw; this.setState({ failed: !ok, signedIn: !!ok }); },
+    };
+  }
+}
+</script>
+</body>
+</html>

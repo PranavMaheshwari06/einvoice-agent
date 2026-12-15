@@ -130,35 +130,59 @@ confirmed by the owner.
 ## Design artifact (unit U, 2026-12-15)
 
 The design source for A6b-2 (SPEC 3.12): a private Design canvas, "Rechnungseingang UI design",
-https://claude.ai/artifact/H1QxUVLqL1Np5TS3EkzooK (version `1797336648-8bb4` at publication).
-It replaces the A6a prototype for look and motion; `strings.js` stays the string list and
-`data.js` the sample data. Each artboard can be played and commented on, and has a dark switch.
+https://claude.ai/artifact/H1QxUVLqL1Np5TS3EkzooK (version `1797337640-9e3a`). The files are
+also in `docs/ui/design/`: `app.css` is the app's stylesheet, each `*.dc.html` one screen,
+`*-phone.dc.html` the same screen imported at 390 px. It replaces the A6a prototype for look,
+layout and motion; `strings.js` stays the string list and `data.js` the sample data.
 
-| Artboard | Shows | Works in the prototype |
+Redesign after the owner's first review (2026-12-15): phone version, better colours, clearer
+instructions, a landing page, and nothing that cannot be built as drawn.
+
+| Screen | Desktop | Phone (below 720 px, same HTML) |
 |---|---|---|
-| Eingang | the band with navigation, signed-in user and sign-out; filter; the inbox table | filter, German/English, upload running the four steps and adding a row |
-| Rechnung RE-2026-0412 | page drawn as paper beside the fields in three groups, lines; Checks tab with verdict, failed check, account probability against 0.90, PO match, KoSIT, passed checks folded | tabs, click a field to move the marker to its quote |
-| Prüfliste | queue of four cases; reasons with the engine message, IBAN comparison, proposal with citations and email draft, vendor history | ask the assistant (loading state), cite toggles, copy, Approve with the IBAN gate, Correct with the sum check in cents, Reject, next case |
-| Anmeldung und Zustände | login, empty queue, upload refused, processing, assistant timeout, clerk without the approver role, error with request id, session expired | login error message |
+| Start and login (`/`) | what the system does, the four steps, the two outcomes, login card, how to work with it, limits | stacked; login below the introduction |
+| Inbox | next-step banner, upload with formats and size, filter with counts, table | bottom tab bar, rows as cards, upload offers the camera |
+| Invoice | reason banner, page with a yellow highlighter beside the fields, Checks tab | page preview pinned above the fields, scrolls to the highlighter |
+| Review queue | case list beside the case; steps 1 reason, 2 proposal, 3 decision; IBAN instruction; decisions with their consequence | list first, then the case with "Alle Fälle"; decisions in a bar at the bottom |
+| States | empty, file refused, processing, assistant timeout, no permission, error with request id, session expired | one column |
 
-Depth comes from three layers: the green band as ground, the white sheet raised over it, and
-the invoice page and confirmations above that. Motion uses transform and opacity, 140 to 420 ms,
-and is off under `prefers-reduced-motion`; the list is in the canvas note "Motion and depth".
-All styling sits in one stylesheet of classes (uploaded to the canvas), the shape A6b-2 needs
-under the CSP of SPEC 3.14 item 3; A6b-2 moves the few layout styles of the artboards into it.
+Design system (all in `app.css`):
+- Colour: petrol #0b5c73 for actions and links, deep petrol #0a3442 for the top bar and the
+  landing page, cool neutrals for surfaces. Status: green booked (check), amber to review
+  (diamond), red error (bar); each with icon and word, never colour alone. Dark mode follows
+  the system setting. WCAG 2.2 AA computed for 36 text and interface pairs in light and dark;
+  the lowest text pair is 5.55:1, the lowest interface pair 3.63:1.
+- Type: Inter and Inter Tight, served as woff2 from the app's static folder (OFL), tabular
+  figures for amounts. Spacing in 4 px steps, radii 6/10/14, three shadow levels.
+- Motion: transform and opacity, 140 to 380 ms, off under `prefers-reduced-motion`; page
+  changes cross-fade with the View Transitions API.
+
+How each interaction is built (SPEC 3.14 item 3: no inline script or style):
+
+| Interaction | In the app |
+|---|---|
+| filter, tabs, case selection | links with a query; htmx swaps the panel |
+| upload | `POST /invoices`; the `htmx-request` class shows the progress bar (one bar: the pipeline runs inside one request and cannot report its steps) |
+| ask the assistant | `hx-post` to `/reviews/{id}/agent`; the skeleton is the `hx-indicator` |
+| approve, correct, reject | `hx-post` to `/proposals/{id}/...`; the server checks role, CSRF, the IBAN tick and the sum again |
+| highlighter, live sum check, IBAN tick enabling the button, copy, phone scroll to the mark | one static `app.js`; the highlighter box is set through CSSOM, which the CSP allows |
+| language, dark mode | cookie and reload; `prefers-color-scheme` |
+| sign out | a POST form with the CSRF token (a link in the design) |
+
+The artboards have no `style` attribute except the stand-in page text of the invoice, which the
+app replaces with the page image (`GET /invoices/{id}/pages/{n}`), and the highlighter box.
 
 Open points for the owner (STOP of unit U):
-1. Colours: the green band, lime for evidence and booked, coral for review and errors.
-2. Type: Inter and Inter Tight, served from the app's static folder (OFL); system fonts instead
-   would save two files.
-3. Screens added beyond the A6a prototype for SPEC 3.14: login, sign-out, role and session
-   states, request id on errors.
-4. The language toggle works on the inbox only, to show the English length; the other
-   artboards are German. The longest-string check is part of the A6b-2 gate.
+1. Palette: petrol, cool neutrals, green, amber and red status, yellow highlighter.
+2. The landing page is the login page at `/`; a signed-in visitor goes straight to the inbox.
+3. Phone patterns: bottom tab bar, cards, pinned page preview, decision bar at the bottom.
+4. The "English" button is inert in the design; the English strings and the longest-text check
+   are part of the A6b-2 gate.
+5. Photo upload goes through the scan path; how well OCR reads phone photos is not checked yet.
 
 Approval: pending.
 
 ## Not in this UI
 
-Login and users, editing vendor master data, sending email, monitoring (Grafana, A7) and
+User administration (accounts come from `einvoice user add`), editing vendor master data, sending email, monitoring (Grafana, A7) and
 retraining (A7). None of these is in SPEC 3.12.

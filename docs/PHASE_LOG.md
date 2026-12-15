@@ -284,3 +284,19 @@ the design artifact; the local pre-push hook skips `*.md`. The unit was split he
 builds the migrations, roles and persistence. Result: ruff clean, 362 unit and 8 integration
 tests pass.
 
+## Unit U, redesign after the owner's review (2026-12-15)
+
+Design only, no code. The owner asked for a phone version, better colours, clearer
+instructions and a landing page, buildable exactly as drawn. The canvas now has five screens,
+each at 1280 and 390 px: a landing page that is also the login page, inbox, invoice, review
+queue and states. The phone artboards import the desktop screens, so phone and desktop are the
+same HTML rearranged by one stylesheet; that stylesheet and the artboards are committed in
+`docs/ui/design/` for A6b-2. New palette (petrol, cool neutrals, three status colours with
+icons, a yellow highlighter for evidence); each screen states its next step, the review case
+has three numbered steps, and each decision says what it does. WCAG contrast computed for 36
+pairs, all pass; the highlighter keeps its light colours in dark mode because the page stays
+white. A fit pass by reading the source fixed four layout faults (tablet top bar, phone banner,
+decision bar margin, badge position). The `impeccable` skill the owner named is not installed;
+the agent-skills front-end skills were used. Not checked: the artboards were not rendered in a
+browser here; OCR on phone photos is an UNVERIFIED line for A6b-2. Result: published privately,
+waiting for the owner's approval (STOP).

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Eingang</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/7c54c9e4dc69eef058dba8a7770a6159">
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@600;700&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div class="{{appClass}}">
+<header class="topbar">
+  <div class="in">
+    <a class="brand" href="Inbox{{sfx}}.dc.html">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#ffd166" stroke-width="2" aria-hidden="true"><path d="M7 3h10l5 5v17H7z"></path><path d="M17 3v5h5"></path><path d="M11 15l3 3 5-6"></path></svg>
+      <span>Rechnungseingang</span>
+    </a>
+    <nav class="appnav" aria-label="Hauptnavigation">
+      <a href="Inbox{{sfx}}.dc.html" aria-current="page"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 11l2-7h10l2 7v5H3z"></path><path d="M3 11h4l1 2h4l1-2h4"></path></svg><span>Eingang</span></a>
+      <a href="Review{{sfx}}.dc.html"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 3h10v14H5z"></path><path d="M8 7h4M8 10h4M8 13h2"></path></svg><span>Prüfliste</span><span class="badge">{{openCount}}</span></a>
+    </nav>
+    <div class="acct">
+      <span class="who">A. Meyer · Freigabe</span>
+      <button class="btn-bar" type="button">English</button>
+      <a class="btn-bar" href="Main{{sfx}}.dc.html">Abmelden</a>
+    </div>
+    <details class="menu">
+      <summary aria-label="Menü"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h14M4 11h14M4 16h14"></path></svg></summary>
+      <div class="pop">
+        <span class="muted small">A. Meyer · Freigabe</span>
+        <button type="button">English</button>
+        <a href="Main{{sfx}}.dc.html">Abmelden</a>
+      </div>
+    </details>
+  </div>
+</header>
+
+<main class="page">
+  <div class="pagehead">
+    <div>
+      <h1>Eingang</h1>
+      <p class="sub">{{summary}}</p>
+    </div>
+  </div>
+
+  <sc-if value="{{hasOpen}}" hint-placeholder-val="{{ true }}">
+    <div class="guide" role="note">
+      <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="9"></circle><path d="M11 10v5M11 7v.5"></path></svg>
+      <div class="grow">
+        <strong>{{openCount}} Rechnungen warten auf Ihre Prüfung.</strong>
+        <span class="small">Die übrigen hat das System gebucht, weil jede Prüfung bestanden ist. Öffnen Sie die Prüfliste und arbeiten Sie die Fälle von oben ab.</span>
+      </div>
+      <a class="btn primary" href="Review{{sfx}}.dc.html">Prüfliste öffnen</a>
+    </div>
+  </sc-if>
+
+  <form class="drop" onSubmit="{{upload}}" aria-labelledby="up-h">
+    <span class="ico"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 15V4M6 9l5-5 5 5M4 18h14"></path></svg></span>
+    <div class="grow">
+      <strong id="up-h">Rechnung hochladen</strong>
+      <span class="muted small">XRechnung (XML), ZUGFeRD-PDF, PDF oder Scan als PNG, JPEG oder TIFF, bis 10 MB. Am Telefon auch als Foto.</span>
+    </div>
+    <button class="btn primary" type="submit" disabled="{{busy}}">Datei oder Foto wählen</button>
+  </form>
+
+  <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}">
+    <div class="busy" role="status" aria-live="polite">
+      <div class="row between"><strong>Wird geprüft: <span class="mono">foto_2026-11-03.jpg</span></strong><span class="muted small">Bei Fotos einige Sekunden</span></div>
+      <div class="indet"></div>
+      <ol class="flow"><li>Format erkennen</li><li>Felder lesen</li><li>Prüfen</li><li>Entscheiden</li></ol>
+    </div>
+  </sc-if>
+
+  <h2 class="sr">Rechnungen</h2>
+  <div class="stack">
+    <div class="row between">
+      <div class="seg" role="group" aria-label="Rechnungen filtern">
+        <sc-for list="{{filters}}" as="f" hint-placeholder-count="3">
+          <button type="button" aria-pressed="{{f.on}}" onClick="{{f.pick}}">{{f.label}} <span class="n">{{f.n}}</span></button>
+        </sc-for>
+      </div>
+      <span class="muted small only-wide">Neueste zuerst. Zeile anklicken, um die Rechnung zu öffnen.</span>
+    </div>
+    <div class="card flush">
+      <div class="scroll">
+        <table class="t cards">
+          <thead><tr>
+            <th scope="col" class="c-date">Eingang</th>
+            <th scope="col">Lieferant und Rechnung</th>
+            <th scope="col" class="c-format">Format</th>
+            <th scope="col" class="num">Brutto</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="c-reason">Grund</th>
+          </tr></thead>
+          <tbody>
+            <sc-for list="{{rows}}" as="r" hint-placeholder-count="9">
+              <tr class="{{r.cls}}">
+                <td class="c-date">{{r.date}}</td>
+                <td class="c-vendor"><a class="open" href="{{r.href}}">{{r.vendor}}</a><span class="sub only-wide">{{r.number}}</span></td>
+                <td class="c-meta only-phone">{{r.number}} · {{r.format}} · {{r.date}}</td>
+                <td class="c-format">{{r.format}}</td>
+                <td class="c-gross num">{{r.gross}}</td>
+                <td class="c-status"><span class="{{r.chip}}"><sc-if value="{{r.isOk}}" hint-placeholder-val="{{ true }}"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7.5l2.5 2.5L11 4"></path></svg></sc-if><sc-if value="{{r.isOpen}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 1.5l5.5 5.5L7 12.5 1.5 7z"></path></svg></sc-if><sc-if value="{{r.isRej}}" hint-placeholder-val="{{ false }}"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h8"></path></svg></sc-if>{{r.status}}</span><span class="small muted only-phone">{{r.reason}}</span></td>
+                <td class="c-reason muted">{{r.reason}}</td>
+              </tr>
+            </sc-for>
+          </tbody>
+        </table>
+      </div>
+      <sc-if value="{{noRows}}" hint-placeholder-val="{{ false }}">
+        <div class="empty"><strong>Keine Rechnungen in diesem Filter.</strong><span>Wählen Sie „Alle“, um jede Rechnung zu sehen.</span></div>
+      </sc-if>
+    </div>
+    <p class="muted small">Beispieldaten: alle Firmen, USt-IdNr. und IBAN sind erfunden.</p>
+  </div>
+</main>
+<sc-if value="{{toast}}" hint-placeholder-val="{{ false }}">
+  <div class="toast" role="status">Geprüft: 2026-1240 von Beispiel Kaffee KG ist zur Prüfung, Grund: keine Bestellnummer.</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"dark":{"editor":"boolean","default":false},"sfx":{"editor":null,"default":""},"$preview":{"width":1280,"height":1180}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { filter: 'all', busy: false, added: false, toast: false };
+    this.timers = [];
+  }
+  componentWillUnmount() { this.timers.forEach(clearTimeout); }
+  upload(e) {
+    e.preventDefault();
+    if (this.state.busy) return;
+    this.setState({ busy: true, toast: false });
+    this.timers.push(setTimeout(() => this.setState({ busy: false, added: true, toast: true, filter: 'all' }), 2600));
+    this.timers.push(setTimeout(() => this.setState({ toast: false }), 7000));
+  }
+  renderVals() {
+    const sfx = this.props.sfx ?? '';
+    const STATUS = {
+      auto: ['Automatisch gebucht', 'chip ok'], open: ['Zu prüfen', 'chip warn'],
+      approved: ['Nach Prüfung gebucht', 'chip line'], rejected: ['Abgelehnt', 'chip neutral'],
+    };
+    const REASON = {
+      PRICE_OUTSIDE_TOLERANCE: 'Preis außerhalb der Toleranz', MISSING_VAT_ID: 'USt-IdNr. oder Steuernummer fehlt',
+      BANK_DETAILS_CHANGED: 'Bankverbindung geändert', DUPLICATE_INVOICE: 'Mögliche Doppelrechnung',
+      LOW_GL_CONFIDENCE: 'Kontovorschlag unsicher', MISSING_DELIVERY_DATE: 'Liefer- oder Leistungsdatum fehlt',
+      NO_PO_REFERENCE: 'Keine Bestellnummer',
+    };
+    const FORMAT = { ubl: 'XRechnung UBL', cii: 'XRechnung CII', zugferd: 'ZUGFeRD', pdf: 'PDF', scan: 'Scan' };
+    const data = [
+      ['2026-11-01', 'Muster Logistik GmbH', 'ML-118204', 'zugferd', '459.82', 'open', 'DUPLICATE_INVOICE'],
+      ['2026-10-31', 'Beispiel Kaffee KG', '2026-1187', 'pdf', '89.88', 'auto', ''],
+      ['2026-10-30', 'Muster Logistik GmbH', 'ML-118204', 'zugferd', '459.82', 'auto', ''],
+      ['2026-10-30', 'Beispiel IT-Service GmbH', 'IT-26-0957', 'ubl', '1166.20', 'open', 'BANK_DETAILS_CHANGED'],
+      ['2026-10-29', 'Muster Druck & Werbung GmbH', 'MDW-26-0558', 'pdf', '499.80', 'open', 'MISSING_VAT_ID'],
+      ['2026-10-28', 'Beispiel IT-Service GmbH', 'IT-26-0931', 'ubl', '1487.50', 'auto', ''],
+      ['2026-10-28', 'Muster Bürobedarf GmbH', 'RE-2026-0412', 'pdf', '533.12', 'open', 'PRICE_OUTSIDE_TOLERANCE'],
+      ['2026-10-23', 'Beispiel Software AG', 'BS-2026-3301', 'cii', '2856.00', 'rejected', 'MISSING_DELIVERY_DATE'],
+      ['2026-10-22', 'Muster Haustechnik GmbH', 'HT-2026-077', 'ubl', '761.60', 'approved', 'LOW_GL_CONFIDENCE'],
+    ];
+    if (this.state.added) data.unshift(['2026-11-03', 'Beispiel Kaffee KG', '2026-1240', 'scan', '112.35', 'open', 'NO_PO_REFERENCE', true]);
+    const money = (v) => Number(v).toLocaleString('de-DE', { minimumFractionDigits: 2 }) + ' €';
+    const date = (d) => d.split('-').reverse().join('.');
+    const KEEP = { all: () => true, open: (s) => s === 'open', done: (s) => s !== 'open' };
+    const rows = data.filter((r) => KEEP[this.state.filter](r[5])).map((r) => ({
+      date: date(r[0]), vendor: r[1], number: r[2], format: FORMAT[r[3]], gross: money(r[4]),
+      status: STATUS[r[5]][0], chip: STATUS[r[5]][1], reason: r[6] ? REASON[r[6]] : 'Alle Prüfungen bestanden',
+      isOk: r[5] === 'auto' || r[5] === 'approved', isOpen: r[5] === 'open', isRej: r[5] === 'rejected',
+      href: (r[5] === 'open' ? 'Review' : 'Invoice') + sfx + '.dc.html', cls: r[7] ? 'new' : '',
+    }));
+    const open = data.filter((r) => r[5] === 'open').length;
+    const auto = data.filter((r) => r[5] === 'auto').length;
+    const filters = [['all', 'Alle', data.length], ['open', 'Zu prüfen', open], ['done', 'Erledigt', data.length - open]].map(([k, label, n]) => ({
+      label, n, on: this.state.filter === k, pick: () => this.setState({ filter: k }),
+    }));
+    return {
+      appClass: this.props.dark ? 'app dark' : 'app light', sfx, rows, filters, noRows: rows.length === 0,
+      summary: `${data.length} Rechnungen · ${auto} automatisch gebucht · ${open} zu prüfen`,
+      openCount: open, hasOpen: open > 0, busy: this.state.busy, toast: this.state.toast,
+      upload: (e) => this.upload(e),
+    };
+  }
+}
+</script>
+</body>
+</html>

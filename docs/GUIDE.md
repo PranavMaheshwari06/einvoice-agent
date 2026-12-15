@@ -116,14 +116,17 @@ recommendation, and ends with the open points for your review. Open
 field to see its evidence), checks, and the review queue with Approve, Correct and Reject. All
 data in it is invented (`data.js`); all UI text is in `strings.js`, German and English.
 
-Unit U replaced the prototype's look with a design artifact: a Design canvas on claude.ai
-(link in `docs/ui/brief.md`) with four artboards you can play and comment on. What to be able to
-defend: why the whole look is one stylesheet of classes (the CSP of SPEC 3.14 forbids inline
-`style` and script, so the templates of A6b-2 can only use classes), why motion uses transform
-and opacity (cheap for the browser and easy to switch off for `prefers-reduced-motion`), and
-why status chips carry a shape as well as a colour (colour alone fails people who cannot tell
-red from green). The contrast of every colour pair was computed against WCAG 2.2 AA (4.5:1 for
-text, 3:1 for interface parts) before the owner saw it.
+Unit U replaced the prototype with a design artifact: a Design canvas on claude.ai (link in
+`docs/ui/brief.md`, files in `docs/ui/design/`) with a landing page and four app screens, each at
+desktop and phone width, which you can play and comment on. What to be able to defend: why the
+whole look is one stylesheet of classes (the CSP of SPEC 3.14 forbids inline `style` and script,
+so the templates of A6b-2 can only use classes); why the phone version is the same HTML
+rearranged by CSS instead of a second set of pages (one template per screen, nothing to keep in
+step); why the landing page is the login page (no extra public route); why the upload shows one
+progress bar and not four ticking steps (the pipeline runs inside one request, so step-by-step
+progress would be invented); why status carries an icon and a word as well as a colour (colour
+alone fails people who cannot tell red from green). The contrast of every colour pair was
+computed against WCAG 2.2 AA (4.5:1 for text, 3:1 for interface parts) before the owner saw it.
 
 ## Branches and pull requests in this repo
 

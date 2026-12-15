@@ -211,10 +211,15 @@ drafthorse) and validates it with KoSIT. Same code the synthetic generator uses.
   build (owner decision at the A6a review, 2026-12-04; brief and answers in `docs/ui/brief.md`).
   The design source is the design artifact the owner approves before A6b-2 (unit U in
   `STATE.md`); it replaces the A6a prototype for the look and motion, and the prototype's
-  `strings.js` keys stay the string list. Screens: inbox; invoice view with the
-  PDF page next to the extracted fields, each field showing its evidence and confidence; check
-  results; review queue with the agent's proposal, citations, optional German vendor email,
-  and Approve / Correct / Reject.
+  `strings.js` keys stay the string list. Screens: a landing page at `/` for signed-out
+  visitors that says what the system does and holds the login form (it is the login page of
+  3.14 item 1, so it adds no public route; owner decision 2026-12-15); inbox; invoice view with
+  the PDF page next to the extracted fields, each field showing its evidence and confidence;
+  check results; review queue with the agent's proposal, citations, optional German vendor
+  email, and Approve / Correct / Reject. Every screen works on a phone (below 720 px) with the
+  same HTML: bottom tab bar, inbox rows as cards, the page preview pinned above the fields,
+  list then case in the review queue, decisions in a bar at the bottom; the upload offers the
+  camera, and a photo takes the scan path. The design source files are in `docs/ui/design/`.
 - UI quality gate (A6b-2). Before the owner sees the UI it is checked in a real browser: every
   screen at phone, tablet and desktop width, in light and dark; a run with the keyboard only
   (visible focus, sensible order, every action reachable); contrast of text and of the evidence
